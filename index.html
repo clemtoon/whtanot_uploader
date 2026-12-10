@@ -32,6 +32,7 @@ h2 { font-size: 14px; text-transform: uppercase; letter-spacing: .08em; color: v
 .large { display: block; width: 100%; max-width: 32rem; margin: 0 auto; }
 details { margin: 24px 0; color: var(--doux); }
 details input { margin: 8px 0; }
+.secret { -webkit-text-security: disc; }
 
 #fiche { position: fixed; inset: 0; z-index: 2; background: var(--fond); display: flex; flex-direction: column; gap: 8px; padding: 8px 12px calc(10px + env(safe-area-inset-bottom)); max-width: 32rem; margin: 0 auto; }
 .entete { display: flex; gap: 10px; align-items: center; }
@@ -68,7 +69,8 @@ video { width: 100%; height: 100%; object-fit: contain; }
 
   <details>
     <summary>Réglages</summary>
-    <label>Clé API ImgBB<input id="cle" type="password" autocapitalize="off" autocomplete="off"></label>
+    <label>Clé API ImgBB<input id="cle" class="secret" autocapitalize="off" autocomplete="off" spellcheck="false"></label>
+    <label>Envoi du CSV par mail (URL du script Google)<input id="mail" class="secret" autocapitalize="off" autocomplete="off" spellcheck="false"></label>
     <button id="vider">Vider la liste</button>
   </details>
 </main>
@@ -138,8 +140,10 @@ const el = (tag, props = {}, ...enfants) => { const e = Object.assign(document.c
 let carte = null, photos = [], flux = null, ed1 = false, occupe = false;
 let liste = JSON.parse(localStorage.getItem('liste') || '[]');
 
-$('cle').value = localStorage.getItem('cle') || '';
-$('cle').oninput = () => localStorage.setItem('cle', $('cle').value.trim());
+for (const id of ['cle', 'mail']) {
+  $(id).value = localStorage.getItem(id) || '';
+  $(id).oninput = () => localStorage.setItem(id, $(id).value.trim());
+}
 
 /* --- Recherche --- */
 $('q').oninput = () => {
@@ -283,7 +287,23 @@ function sauver() {
 
 $('export').onclick = async () => {
   if (!liste.length) { $('msg').textContent = 'La liste est vide.'; setTimeout(() => $('msg').textContent = '', 2000); return; }
-  const fichier = new File([csv(liste)], `whatnot_${new Date().toISOString().slice(0, 10)}.csv`, { type: 'text/csv' });
+  const nom = `whatnot_${new Date().toISOString().slice(0, 10)}.csv`;
+  const url = localStorage.getItem('mail');
+  if (url) {
+    $('export').disabled = true; $('export').textContent = 'Envoi du mail…';
+    try {
+      const r = await fetch(url, { method: 'POST', body: JSON.stringify({ nom, csv: csv(liste) }) });
+      if (!r.ok || await r.text() !== 'ok') throw new Error('réponse inattendue du script');
+      $('export').textContent = 'Envoyé par mail ✓';
+      setTimeout(() => $('export').textContent = 'Exporter le CSV', 3000);
+      $('export').disabled = false; return;
+    } catch (e) {
+      $('export').textContent = 'Exporter le CSV'; $('export').disabled = false;
+      $('msg').textContent = 'Mail non envoyé : ' + e.message + '. Fichier proposé à la place.';
+      setTimeout(() => $('msg').textContent = '', 6000);
+    }
+  }
+  const fichier = new File([csv(liste)], nom, { type: 'text/csv' });
   if (navigator.canShare?.({ files: [fichier] })) {
     try { await navigator.share({ files: [fichier] }); return; }
     catch (e) { if (e.name === 'AbortError') return; }
