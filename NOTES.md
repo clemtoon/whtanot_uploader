@@ -1,0 +1,58 @@
+# Whatupload : mémo
+
+Mini app web (une page, sans serveur) pour lister des cartes Pokémon Wizard FR sur Whatnot depuis un iPhone.
+En ligne : https://clemtoon.github.io/whtanot_uploader/ (GitHub Pages, branche `main`).
+
+## Fichiers
+
+| Fichier | Rôle |
+|---|---|
+| `core.js` | Format d'une ligne CSV Whatnot, prix auto, recherche. Partagé app + build. |
+| `template.html` | L'app (UI, caméra, envoi photos, export). `/*CORE*/` et `/*CARTES*/` sont remplacés au build. |
+| `build.js` | `node build.js [ancien.csv]` : télécharge les cartes sur TCGdex, écrit `index.html` + `catalogue.csv`, lance les vérifications. |
+| `index.html` | Généré, c'est la page publiée. Ne pas modifier à la main. |
+| `envoi-mail.gs` | Script Google Apps Script (Application Web) qui envoie le mail récapitulatif + CSV. |
+| `filigrane.png` | Logo PKG rond, ajouté en bas à droite de chaque photo. `filigrane.ps1` le régénère. |
+| `apple-touch-icon.png` | Icône iPhone. `logo.ps1` la régénère. |
+
+Mise à jour : modifier `core.js` / `template.html`, `node build.js`, puis committer `index.html` et pousser.
+
+## Ce qu'on a appris
+
+**Whatnot**
+- CSV France : 21 colonnes fixes (voir `HEADER` dans `core.js`), identiques au modèle officiel « France et Belgique ».
+  Pas de colonnes Rareté / Langue / Ensemble / N° : le CSV ne gère les attributs que pour les pièces. On les met dans la description.
+- Le profil « De 20 g à <100 g » contient des **espaces insécables** (U+00A0) : à garder tels quels.
+- Les retours à la ligne dans la description passent dans un champ CSV entre guillemets.
+- Image URL 1 = photo affichée en premier. On envoie face puis dos, dans l'ordre de prise de vue.
+- Seller API (developers.whatnot.com) : REST, bloque les appels depuis un navigateur (CORS), il faudrait passer par un serveur.
+  Essayé puis abandonné à la demande de l'utilisateur.
+
+**Données cartes**
+- TCGdex (`https://api.tcgdex.net/v2/fr/...`) a les noms FR, numéros, holo (`variants.holo && !variants.normal`), rareté, images.
+  Sets : base1, base2, base3, base5, neo1 à neo4. Correction faite : « Élector » devient « Électhor ».
+- Logos de sets : `https://assets.tcgdex.net/en/<serie>/<set>/logo.png` (le FR manque pour base1).
+
+**iPhone / web app**
+- Les champs masqués (type mot de passe) font proposer à l'iPhone d'enregistrer un mot de passe : aucun champ de ce genre dans l'app.
+- Les secrets (clé ImgBB, URL du script Google) passent par le **#fragment** du lien de l'icône d'accueil
+  (`#cle=...&mail=...`). Ils ne sont jamais dans le dépôt public ni envoyés au serveur.
+- Caméra intégrée via `getUserMedia` : déclencheur en rafale ; ajout automatique à la 2e photo (face + dos).
+- Photos réduites à 1600 px max, en JPEG, avant l'envoi.
+
+**Hébergement des photos** : ImgBB (gratuit, CORS ouvert). Cloudinary écarté, jugé peu pratique.
+
+**Mail** : Google Apps Script `doPost` en Application Web (« Exécuter en tant que : Moi », « Accès : Tout le monde »).
+Pour mettre à jour sans changer l'URL : Déployer, Gérer les déploiements, Modifier, Nouvelle version.
+
+## Règles métier
+
+- Prix : holo 15 €, sinon Édition 1 5 €, sinon 3 € (modifiable par carte).
+- Titre : `Nom 05/62 - Extension[ - EDITION 1]`. SKU : `PKM-<SET>-[ED1-]<NNN>`, avec `-2`, `-3` en cas de doublon dans la liste.
+- Fichier exporté : `whatnot_<AAAA-MM-JJ>_<n>.csv`, où n est le numéro d'export du jour.
+- Objet du mail : « Ton listing Whatnot est prêt ! ».
+
+## Préférences de l'utilisateur
+
+- Échanges en français. Usage 100 % mobile (iPhone), le plus fluide possible, rien à saisir.
+- Veut des choses simples et gratuites ; préfère que Claude fasse les étapes lui-même.
