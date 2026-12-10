@@ -34,8 +34,6 @@ small { color: var(--doux); }
 h2 { font-size: 14px; text-transform: uppercase; letter-spacing: .08em; color: var(--doux); }
 .bas { position: fixed; bottom: 0; left: 0; right: 0; padding: 12px 12px calc(12px + env(safe-area-inset-bottom)); background: var(--fond); border-top: 1px solid var(--bord); }
 .primaire { background: var(--accent); border-color: var(--accent); color: #17150a; font-weight: 700; }
-.duo { display: flex; gap: 8px; max-width: 32rem; margin: 0 auto; }
-.duo button { flex: 1; }
 .large { display: block; width: 100%; max-width: 32rem; margin: 0 auto; }
 details { margin: 24px 0; color: var(--doux); }
 details input { margin: 8px 0; }
@@ -85,7 +83,7 @@ video { width: 100%; height: 100%; object-fit: contain; }
     <button id="vider">Vider la liste</button>
   </details>
 </main>
-<div class="bas"><div class="duo"><button id="whatnot">Envoyer sur Whatnot</button><button class="primaire" id="export">Exporter le CSV</button></div></div>
+<div class="bas"><button class="primaire large" id="export">Exporter le CSV</button></div>
 
 <section id="fiche" hidden aria-label="Fiche carte">
   <div class="entete">
@@ -322,24 +320,6 @@ $('export').onclick = async () => {
     catch (e) { if (e.name === 'AbortError') return; }
   }
   el('a', { href: URL.createObjectURL(fichier), download: fichier.name }).click();
-};
-
-// Une carte envoyée quitte la liste : pas de doublon au prochain envoi ni dans le CSV
-$('whatnot').onclick = async () => {
-  const url = localStorage.getItem('mail'), b = $('whatnot');
-  if (!url) { $('msg').textContent = 'URL du script Google manquante.'; return; }
-  if (!liste.length || !confirm(`Envoyer ${liste.length} carte(s) sur Whatnot ?`)) return;
-  b.disabled = true; $('msg').textContent = '';
-  const lot = [...liste];
-  for (const [i, l] of lot.entries()) {
-    b.textContent = `Envoi ${i + 1}/${lot.length}…`;
-    let t;
-    try { t = await (await fetch(url, { method: 'POST', body: JSON.stringify({ ligne: l }) })).text(); }
-    catch (e) { t = 'erreur réseau'; }
-    if (!t.startsWith('ok ')) { $('msg').textContent = `${l[2]} : ${t.slice(0, 300)}`; break; }
-    liste.splice(liste.indexOf(l), 1); sauver();
-  }
-  b.disabled = false; b.textContent = 'Envoyer sur Whatnot';
 };
 
 $('vider').onclick = () => { if (confirm('Vider toute la liste ? Exporte le CSV avant.')) { liste = []; sauver(); } };
