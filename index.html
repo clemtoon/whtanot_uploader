@@ -69,7 +69,7 @@ video { width: 100%; height: 100%; object-fit: contain; }
     <div>What<span>upload</span></div>
   </h1>
   <div class="haut">
-    <input id="q" type="search" placeholder="Chercher (ex : ecto fos)" autocomplete="off" aria-label="Chercher une carte" enterkeyhint="go">
+    <input id="q" type="search" placeholder="Chercher une carte Wizard" autocomplete="off" aria-label="Chercher une carte" enterkeyhint="go">
   </div>
   <ul id="res"></ul>
 
@@ -303,7 +303,7 @@ $('export').onclick = async () => {
   if (url) {
     $('export').disabled = true; $('export').textContent = 'Envoi du mail…';
     try {
-      const r = await fetch(url, { method: 'POST', body: JSON.stringify({ nom, csv: csv(liste) }) });
+      const r = await fetch(url, { method: 'POST', body: JSON.stringify({ nom, csv: csv(liste), html: mailHtml(liste), sujet: sujetMail(liste) }) });
       if (!r.ok || await r.text() !== 'ok') throw new Error('réponse inattendue du script');
       $('export').textContent = 'Envoyé par mail ✓';
       setTimeout(() => $('export').textContent = 'Exporter le CSV', 3000);
@@ -321,6 +321,47 @@ $('export').onclick = async () => {
   }
   el('a', { href: URL.createObjectURL(fichier), download: fichier.name }).click();
 };
+
+/* --- Mail récapitulatif (styles en ligne : Gmail ignore les feuilles de style) --- */
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const euros = n => n.toLocaleString('fr-FR', { style: 'currency', currency: 'EUR', maximumFractionDigits: 2 });
+function detail(lignes) {
+  return lignes.map(l => {
+    const [, code, ed1, i] = l[12].match(/^PKM-(\w+)-(ED1-)?(\d+)/);
+    return { l, c: CARTES.find(x => x.c === code && x.i === +i), ed1: !!ed1, prix: +l[6], photo: l[13] };
+  });
+}
+const sujetMail = lignes => `Whatupload · ${lignes.length} carte${lignes.length > 1 ? 's' : ''} · ${euros(lignes.reduce((s, l) => s + +l[6], 0))}`;
+function mailHtml(lignes) {
+  const tout = detail(lignes), total = tout.reduce((s, x) => s + x.prix, 0);
+  const sets = [...new Set(CARTES.map(c => c.c))].map(code => {
+    const x = tout.filter(t => t.c.c === code);
+    return x.length && { c: x[0].c, n: x.length, prix: x.reduce((s, t) => s + t.prix, 0) };
+  }).filter(Boolean);
+  const logo = c => c.img.replace('/fr/', '/en/').replace(/\/[^/]+$/, '/logo.png');
+  const tuile = (valeur, nom) => `<td style="padding:6px"><div style="background:#1c1e27;border-radius:12px;padding:14px 8px;text-align:center"><div style="font-size:24px;font-weight:700;color:#ffcc33">${valeur}</div><div style="font-size:12px;color:#9a9dab;text-transform:uppercase;letter-spacing:.05em">${nom}</div></div></td>`;
+  const td = 'padding:8px 10px;border-bottom:1px solid #eee';
+  return `<div style="background:#f3f3f5;padding:20px 8px;font-family:system-ui,-apple-system,Segoe UI,Arial,sans-serif;color:#111218">
+<div style="max-width:600px;margin:0 auto;background:#fff;border-radius:16px;overflow:hidden">
+<div style="background:#111218;padding:24px 20px 18px;text-align:center">
+ <div style="font-size:28px;font-weight:800;color:#fff">What<span style="color:#ffcc33">upload</span></div>
+ <div style="color:#9a9dab;margin-top:4px">Ton listing du ${new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}</div>
+ <table role="presentation" width="100%" style="margin-top:16px;border-collapse:collapse"><tr>
+  ${tuile(tout.length, 'cartes')}${tuile(euros(total), 'total')}${tuile(tout.filter(t => t.ed1).length, 'édition 1')}${tuile(tout.filter(t => t.c.h).length, 'holo')}
+ </tr></table>
+</div>
+<div style="padding:20px">
+ <h2 style="font-size:16px;margin:0 0 10px">Par extension</h2>
+ <table role="presentation" width="100%" style="border-collapse:collapse;font-size:14px">
+  ${sets.map(s => `<tr><td style="${td};width:110px"><img src="${logo(s.c)}" alt="" width="100" style="display:block;max-height:40px;width:auto;max-width:100px"></td><td style="${td}"><b>${esc(s.c.s)}</b></td><td style="${td};text-align:right;white-space:nowrap">${s.n} carte${s.n > 1 ? 's' : ''}</td><td style="${td};text-align:right;white-space:nowrap;font-weight:700">${euros(s.prix)}</td></tr>`).join('')}
+ </table>
+ <h2 style="font-size:16px;margin:24px 0 10px">Les cartes</h2>
+ <table role="presentation" width="100%" style="border-collapse:collapse;font-size:14px">
+  ${tout.map(t => `<tr><td style="${td};width:52px">${t.photo ? `<img src="${esc(t.photo)}" alt="" width="44" height="60" style="display:block;object-fit:cover;border-radius:4px">` : ''}</td><td style="${td}">${esc(t.c.n)}${t.c.h ? ' <span style="color:#d4a106">★</span>' : ''}<br><span style="color:#777;font-size:12px">${esc(t.c.s)} · ${numero(t.c)}${t.ed1 ? ' · <b style="color:#111">Édition 1</b>' : ''}</span></td><td style="${td};text-align:right;font-weight:700;white-space:nowrap">${euros(t.prix)}</td></tr>`).join('')}
+ </table>
+ <p style="margin:24px 0 0;padding:14px;background:#fff7d6;border-radius:10px;font-size:14px">📎 Le fichier CSV est en pièce jointe, prêt à importer dans Whatnot.</p>
+</div></div></div>`;
+}
 
 $('vider').onclick = () => { if (confirm('Vider toute la liste ? Exporte le CSV avant.')) { liste = []; sauver(); } };
 sauver();
