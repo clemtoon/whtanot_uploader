@@ -14,8 +14,9 @@
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 [hidden] { display: none !important; }
 body { margin: 0; background: var(--fond); color: var(--texte); font: 16px system-ui, sans-serif; }
-/* Fond fixe : pseudo-élément, car iOS ignore background-attachment: fixed */
-body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: linear-gradient(rgba(17,18,24,.55), rgba(17,18,24,.8)), url(fond.jpg) center / cover; }
+/* Fond animé (image fixe en attendant ou si la vidéo ne se lance pas) + voile sombre par-dessus */
+.fond { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
+body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: linear-gradient(rgba(17,18,24,.55), rgba(17,18,24,.8)); }
 .verre { background: rgba(17,18,24,.6); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
 button, input { font: inherit; color: inherit; }
 button { cursor: pointer; border: 1px solid var(--bord); background: var(--bloc); border-radius: 12px; padding: 12px 16px; touch-action: manipulation; }
@@ -65,6 +66,7 @@ video { width: 100%; height: 100%; object-fit: contain; }
 </style>
 </head>
 <body>
+<video class="fond" src="fond.mp4" poster="fond.jpg" autoplay muted loop playsinline aria-hidden="true"></video>
 <main>
   <h1 class="marque">
     <svg width="40" height="40" viewBox="0 0 180 180" aria-hidden="true"><rect width="180" height="180" rx="40" fill="#ffcc33"/><g transform="rotate(-8 90 90)"><rect x="46" y="28" width="88" height="124" rx="14" fill="#111218"/><path d="M90 54l32 36h-19v36H77V90H58z" fill="#ffcc33"/></g></svg>
