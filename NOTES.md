@@ -13,6 +13,7 @@ En ligne : https://clemtoon.github.io/whtanot_uploader/ (GitHub Pages, branche `
 | `index.html` | Généré, c'est la page publiée. Ne pas modifier à la main. |
 | `envoi-mail.gs` | Script Google Apps Script (Application Web) qui envoie le mail récapitulatif + CSV. |
 | `filigrane.png` | Logo PKG rond, ajouté en bas à droite de chaque photo. `filigrane.ps1` le régénère. |
+| `fond.jpg` | Fond d’écran de l’app (Psykokwak pixel art), voilé en sombre par CSS. |
 | `apple-touch-icon.png` | Icône iPhone. `logo.ps1` la régénère. |
 
 Mise à jour : modifier `core.js` / `template.html`, `node build.js`, puis committer `index.html` et pousser.
