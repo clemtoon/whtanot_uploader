@@ -5,7 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#111218">
-<title>Cartes Whatnot</title>
+<title>Whatupload</title>
+<meta name="apple-mobile-web-app-title" content="Whatupload">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="apple-touch-icon.png">
 <style>
 :root { color-scheme: dark; --fond: #111218; --bloc: #1c1e27; --bord: #30333f; --accent: #ffcc33; --texte: #f3f3f5; --doux: #9a9dab; }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -18,6 +21,8 @@ input { background: var(--bloc); border: 1px solid var(--bord); border-radius: 1
 :focus-visible { outline: 2px solid var(--accent); }
 ul { list-style: none; margin: 0; padding: 0; }
 main { max-width: 32rem; margin: 0 auto; padding: 0 12px 110px; }
+.marque { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 0; padding-top: 12px; font-size: 24px; letter-spacing: -.02em; }
+.marque span { color: var(--accent); }
 .haut { position: sticky; top: 0; background: var(--fond); padding: 12px 0; z-index: 1; }
 #q { font-size: 18px; }
 li { margin-bottom: 8px; display: flex; gap: 12px; align-items: center; background: var(--bloc); border-radius: 14px; padding: 8px; }
@@ -59,6 +64,10 @@ video { width: 100%; height: 100%; object-fit: contain; }
 </head>
 <body>
 <main>
+  <h1 class="marque">
+    <svg width="40" height="40" viewBox="0 0 180 180" aria-hidden="true"><rect width="180" height="180" rx="40" fill="#ffcc33"/><g transform="rotate(-8 90 90)"><rect x="46" y="28" width="88" height="124" rx="14" fill="#111218"/><path d="M90 54l32 36h-19v36H77V90H58z" fill="#ffcc33"/></g></svg>
+    <div>What<span>upload</span></div>
+  </h1>
   <div class="haut">
     <input id="q" type="search" placeholder="Chercher (ex : ecto fos)" autocomplete="off" aria-label="Chercher une carte" enterkeyhint="go">
   </div>
