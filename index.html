@@ -47,9 +47,8 @@ label { display: block; margin: 10px 0; }
 <p><button id="vider">Vider la liste</button></p>
 
 <details>
-  <summary>Réglages photos (Cloudinary)</summary>
-  <label>Cloud name<input id="cloud" class="large" autocapitalize="off"></label>
-  <label>Upload preset (mode « Unsigned »)<input id="preset" class="large" autocapitalize="off"></label>
+  <summary>Réglages photos (ImgBB)</summary>
+  <label>Clé API<input id="cle" class="large" type="password" autocapitalize="off" autocomplete="off"></label>
 </details>
 
 <script>
@@ -92,10 +91,8 @@ const el = (tag, props = {}, ...enfants) => { const e = Object.assign(document.c
 let carte = null, photos = [], envois = 0;
 let liste = JSON.parse(localStorage.getItem('liste') || '[]');
 
-for (const id of ['cloud', 'preset']) {
-  $(id).value = localStorage.getItem(id) || '';
-  $(id).oninput = () => localStorage.setItem(id, $(id).value.trim());
-}
+$('cle').value = localStorage.getItem('cle') || '';
+$('cle').oninput = () => localStorage.setItem('cle', $('cle').value.trim());
 
 $('q').oninput = () => {
   const trouve = chercher(CARTES, $('q').value);
@@ -126,18 +123,18 @@ async function reduire(fichier) {
 
 async function envoyer(fichier) {
   const f = new FormData();
-  f.append('file', await reduire(fichier));
-  f.append('upload_preset', localStorage.getItem('preset'));
-  const r = await fetch(`https://api.cloudinary.com/v1_1/${encodeURIComponent(localStorage.getItem('cloud'))}/image/upload`, { method: 'POST', body: f });
+  f.append('key', localStorage.getItem('cle'));
+  f.append('image', await reduire(fichier), 'carte.jpg');
+  const r = await fetch('https://api.imgbb.com/1/upload', { method: 'POST', body: f });
   const j = await r.json();
   if (!r.ok) throw new Error(j.error?.message || r.status);
-  return j.secure_url;
+  return j.data.url;
 }
 
 $('photo').onchange = async () => {
   const fichiers = [...$('photo').files];
   $('photo').value = '';
-  if (!localStorage.getItem('cloud') || !localStorage.getItem('preset')) {
+  if (!localStorage.getItem('cle')) {
     $('msg').textContent = 'Remplis d’abord les réglages photos en bas de page.'; return;
   }
   const cible = photos; // la carte affichée au moment du choix
