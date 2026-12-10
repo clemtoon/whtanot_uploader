@@ -264,9 +264,8 @@ $('ajouter').onclick = async () => {
   occupe = false; $('ajouter').disabled = false; $('ajouter').textContent = 'Ajouter ✓';
   if (carte !== c || photos !== lot || lot.some(p => !p.url)) return; // annulé ou en échec
 
-  // Whatnot met en avant la 2e image : on envoie dos puis face
-  // shortcut: vérifié pour 2 photos seulement, à revoir si 3 photos ou plus
-  const l = ligne(c, premiere, prix, lot.map(p => p.url).reverse());
+  // Ordre de prise de vue : la face (1re photo) va dans Image URL 1
+  const l = ligne(c, premiere, prix, lot.map(p => p.url));
   const base = l[12];
   for (let n = 2; liste.some(x => x[12] === l[12]); n++) l[12] = base + '-' + n;
   liste.push(l); sauver();
@@ -280,7 +279,7 @@ function sauver() {
     const urls = l.slice(13).filter(Boolean);
     const suppr = el('button', { textContent: '✕', ariaLabel: 'Supprimer ' + l[2], onclick: () => { if (confirm('Supprimer ' + l[2] + ' ?')) { liste.splice(i, 1); sauver(); } } });
     const li = el('li', {}, el('span', {}, l[2], el('br'), el('small', {}, `${l[6]} € · ${urls.length} photo(s)`)), suppr);
-    if (urls.length) li.prepend(el('img', { src: urls.at(-1), alt: '' }));
+    if (urls.length) li.prepend(el('img', { src: urls[0], alt: '' }));
     return li;
   }).reverse());
 }
