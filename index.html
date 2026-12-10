@@ -34,6 +34,8 @@ small { color: var(--doux); }
 h2 { font-size: 14px; text-transform: uppercase; letter-spacing: .08em; color: var(--doux); }
 .bas { position: fixed; bottom: 0; left: 0; right: 0; padding: 12px 12px calc(12px + env(safe-area-inset-bottom)); background: var(--fond); border-top: 1px solid var(--bord); }
 .primaire { background: var(--accent); border-color: var(--accent); color: #17150a; font-weight: 700; }
+.titre-liste { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.titre-liste button { padding: 8px 12px; font-size: 14px; color: var(--doux); }
 .large { display: block; width: 100%; max-width: 32rem; margin: 0 auto; }
 details { margin: 24px 0; color: var(--doux); }
 details input { margin: 8px 0; }
@@ -73,14 +75,13 @@ video { width: 100%; height: 100%; object-fit: contain; }
   </div>
   <ul id="res"></ul>
 
-  <h2>Ma liste (<span id="nb">0</span>)</h2>
+  <div class="titre-liste"><h2>Ma liste (<span id="nb">0</span>)</h2><button id="vider">🗑 Tout supprimer</button></div>
   <ul id="liste"></ul>
 
   <details>
     <summary>Réglages</summary>
     <label>Clé API ImgBB<input id="cle" class="secret" autocapitalize="off" autocomplete="off" spellcheck="false"></label>
     <label>Envoi du CSV par mail (URL du script Google)<input id="mail" class="secret" autocapitalize="off" autocomplete="off" spellcheck="false"></label>
-    <button id="vider">Vider la liste</button>
   </details>
 </main>
 <div class="bas"><button class="primaire large" id="export">Exporter le CSV</button></div>
@@ -207,10 +208,17 @@ function couper() { flux?.getTracks().forEach(t => t.stop()); flux = null; $('vi
 document.addEventListener('visibilitychange', () => { if (document.hidden) couper(); else if (carte) camera(); });
 
 // 1600 px max, pour la vitesse d'envoi
+const filigrane = el('img', { src: 'filigrane.png' });
 function reduire(source, l, h) {
   const k = Math.min(1, 1600 / Math.max(l, h));
   const toile = el('canvas', { width: l * k, height: h * k });
-  toile.getContext('2d').drawImage(source, 0, 0, toile.width, toile.height);
+  const g = toile.getContext('2d');
+  g.drawImage(source, 0, 0, toile.width, toile.height);
+  // Logo en bas à droite : 18 % du petit côté, marge 3 %
+  if (filigrane.naturalWidth) {
+    const t = Math.min(toile.width, toile.height), d = t * 0.18, m = t * 0.03;
+    g.drawImage(filigrane, toile.width - d - m, toile.height - d - m, d, d);
+  }
   return new Promise(ok => toile.toBlob(ok, 'image/jpeg', 0.85));
 }
 
@@ -298,14 +306,17 @@ function sauver() {
 
 $('export').onclick = async () => {
   if (!liste.length) { $('msg').textContent = 'La liste est vide.'; setTimeout(() => $('msg').textContent = '', 2000); return; }
-  const nom = `whatnot_${new Date().toISOString().slice(0, 10)}.csv`;
+  // N° d'export du jour : whatnot_2026-12-10_1.csv, _2… ; compté seulement si l'export aboutit
+  const jour = new Date().toLocaleDateString('sv'), [dernier, n] = (localStorage.getItem('exports') || '').split(' ');
+  const idx = (dernier === jour ? +n : 0) + 1, fait = () => localStorage.setItem('exports', jour + ' ' + idx);
+  const nom = `whatnot_${jour}_${idx}.csv`;
   const url = localStorage.getItem('mail');
   if (url) {
     $('export').disabled = true; $('export').textContent = 'Envoi du mail…';
     try {
       const r = await fetch(url, { method: 'POST', body: JSON.stringify({ nom, csv: csv(liste), html: mailHtml(liste), sujet: sujetMail(liste) }) });
       if (!r.ok || await r.text() !== 'ok') throw new Error('réponse inattendue du script');
-      $('export').textContent = 'Envoyé par mail ✓';
+      fait(); $('export').textContent = 'Envoyé par mail ✓';
       setTimeout(() => $('export').textContent = 'Exporter le CSV', 3000);
       $('export').disabled = false; return;
     } catch (e) {
@@ -316,10 +327,11 @@ $('export').onclick = async () => {
   }
   const fichier = new File([csv(liste)], nom, { type: 'text/csv' });
   if (navigator.canShare?.({ files: [fichier] })) {
-    try { await navigator.share({ files: [fichier] }); return; }
+    try { await navigator.share({ files: [fichier] }); fait(); return; }
     catch (e) { if (e.name === 'AbortError') return; }
   }
   el('a', { href: URL.createObjectURL(fichier), download: fichier.name }).click();
+  fait();
 };
 
 /* --- Mail récapitulatif (styles en ligne : Gmail ignore les feuilles de style) --- */
@@ -331,7 +343,7 @@ function detail(lignes) {
     return { l, c: CARTES.find(x => x.c === code && x.i === +i), ed1: !!ed1, prix: +l[6], photo: l[13] };
   });
 }
-const sujetMail = lignes => `Whatupload · ${lignes.length} carte${lignes.length > 1 ? 's' : ''} · ${euros(lignes.reduce((s, l) => s + +l[6], 0))}`;
+const sujetMail = () => 'Ton listing Whatnot est prêt !';
 function mailHtml(lignes) {
   const tout = detail(lignes), total = tout.reduce((s, x) => s + x.prix, 0);
   const sets = [...new Set(CARTES.map(c => c.c))].map(code => {
@@ -363,7 +375,7 @@ function mailHtml(lignes) {
 </div></div></div>`;
 }
 
-$('vider').onclick = () => { if (confirm('Vider toute la liste ? Exporte le CSV avant.')) { liste = []; sauver(); } };
+$('vider').onclick = () => { if (liste.length && confirm(`Supprimer les ${liste.length} carte(s) de la liste ? Exporte le CSV avant.`)) { liste = []; sauver(); } };
 sauver();
 </script>
 </body>
