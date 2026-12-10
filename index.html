@@ -37,9 +37,6 @@ h2 { font-size: 14px; text-transform: uppercase; letter-spacing: .08em; color: v
 .titre-liste { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .titre-liste button { padding: 8px 12px; font-size: 14px; color: var(--doux); }
 .large { display: block; width: 100%; max-width: 32rem; margin: 0 auto; }
-details { margin: 24px 0; color: var(--doux); }
-details input { margin: 8px 0; }
-.secret { -webkit-text-security: disc; }
 
 #fiche { position: fixed; inset: 0; z-index: 2; background: var(--fond); display: flex; flex-direction: column; gap: 8px; padding: 8px 12px calc(10px + env(safe-area-inset-bottom)); max-width: 32rem; margin: 0 auto; }
 .entete { display: flex; gap: 10px; align-items: center; }
@@ -78,11 +75,6 @@ video { width: 100%; height: 100%; object-fit: contain; }
   <div class="titre-liste"><h2>Ma liste (<span id="nb">0</span>)</h2><button id="vider">🗑 Tout supprimer</button></div>
   <ul id="liste"></ul>
 
-  <details>
-    <summary>Réglages</summary>
-    <label>Clé API ImgBB<input id="cle" class="secret" autocapitalize="off" autocomplete="off" spellcheck="false"></label>
-    <label>Envoi du CSV par mail (URL du script Google)<input id="mail" class="secret" autocapitalize="off" autocomplete="off" spellcheck="false"></label>
-  </details>
 </main>
 <div class="bas"><button class="primaire large" id="export">Exporter le CSV</button></div>
 
@@ -150,13 +142,10 @@ const el = (tag, props = {}, ...enfants) => { const e = Object.assign(document.c
 let carte = null, photos = [], flux = null, ed1 = false, occupe = false;
 let liste = JSON.parse(localStorage.getItem('liste') || '[]');
 
-// Réglages passés dans le lien (#cle=…&mail=…) : jamais envoyés au serveur, gardés par l'icône d'accueil
+// Réglages passés dans le lien (#cle=…&mail=…) : jamais envoyés au serveur, gardés par l'icône d'accueil.
+// Pas de champ de saisie : l'iPhone les prenait pour des mots de passe à enregistrer.
 const lien = new URLSearchParams(location.hash.slice(1));
-for (const id of ['cle', 'mail']) {
-  if (lien.get(id)) localStorage.setItem(id, lien.get(id));
-  $(id).value = localStorage.getItem(id) || '';
-  $(id).oninput = () => localStorage.setItem(id, $(id).value.trim());
-}
+for (const id of ['cle', 'mail']) if (lien.get(id)) localStorage.setItem(id, lien.get(id));
 
 /* --- Recherche --- */
 $('q').oninput = () => {
@@ -224,7 +213,7 @@ function reduire(source, l, h) {
 
 async function envoyer(blob) {
   const cle = localStorage.getItem('cle');
-  if (!cle) throw new Error('clé ImgBB manquante (voir Réglages)');
+  if (!cle) throw new Error('clé ImgBB manquante : ouvre l’app avec ton lien complet');
   const f = new FormData();
   f.append('key', cle);
   f.append('image', blob, 'carte.jpg');
@@ -249,6 +238,7 @@ function nouvellePhoto(blob) {
   blob.then(b => { p.apercu = URL.createObjectURL(b); vignettes(); });
   photos.push(p);
   lancer(p);
+  if (photos.length === 2) $('ajouter').click(); // face puis dos : la carte part dans la liste
 }
 
 function vignettes() {
