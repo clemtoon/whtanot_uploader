@@ -149,7 +149,10 @@ const el = (tag, props = {}, ...enfants) => { const e = Object.assign(document.c
 let carte = null, photos = [], flux = null, ed1 = false, occupe = false;
 let liste = JSON.parse(localStorage.getItem('liste') || '[]');
 
+// Réglages passés dans le lien (#cle=…&mail=…) : jamais envoyés au serveur, gardés par l'icône d'accueil
+const lien = new URLSearchParams(location.hash.slice(1));
 for (const id of ['cle', 'mail']) {
+  if (lien.get(id)) localStorage.setItem(id, lien.get(id));
   $(id).value = localStorage.getItem(id) || '';
   $(id).oninput = () => localStorage.setItem(id, $(id).value.trim());
 }
