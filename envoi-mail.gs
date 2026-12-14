@@ -28,15 +28,24 @@ function appel(methode, chemin, corps) {
 // p : { titre, description, prix, sku, photos, attributs } préparé par l'app (produitWhatnot dans core.js)
 function whatnot(p) {
   const props = PropertiesService.getScriptProperties();
-  const profil = props.getProperty('PROFIL');
-  const produit = appel('post', '/products', {
-    category: { id: '2' }, // Trading Card Games > Pokémon Cards
-    // Colis d'une carte (≈ profil « De 20 g à <100 g ») : créé au premier envoi puis réutilisé
-    dimension_profile: profil ? { id: profil } : { name: 'Carte', weight: { value: 20, unit: 'gram' }, dimensions: { length: 18, width: 13, height: 1, unit: 'centimeter' } },
-    title: p.titre, description: p.description, external_id: p.sku, hazardous_material: 'not_hazardous',
-    media: p.photos.map(function (url) { return { url: url }; }),
-    attributes: p.attributs
-  });
+  let profil = props.getProperty('PROFIL');
+  const creer = function () {
+    return appel('post', '/products', {
+      category: { id: '2' }, // Trading Card Games > Pokémon Cards
+      // Colis d'une carte (≈ profil « De 20 g à <100 g ») : créé au premier envoi puis réutilisé
+      dimension_profile: profil ? { id: profil } : { name: 'Carte', weight: { value: 20, unit: 'gram' }, dimensions: { length: 18, width: 13, height: 1, unit: 'centimeter' } },
+      title: p.titre, description: p.description, external_id: p.sku, hazardous_material: 'not_hazardous',
+      media: p.photos.map(function (url) { return { url: url }; }),
+      attributes: p.attributs
+    });
+  };
+  let produit;
+  try { produit = creer(); }
+  catch (err) {
+    if (!profil || !/dimension_profile/.test(err.message)) throw err;
+    props.deleteProperty('PROFIL'); profil = null; // profil enregistré disparu chez Whatnot : on en recrée un
+    produit = creer();
+  }
   if (!profil && produit.dimension_profile && produit.dimension_profile.id) props.setProperty('PROFIL', produit.dimension_profile.id);
   try {
     const v = appel('get', '/products/' + produit.id + '/variants').data[0];
