@@ -13,7 +13,7 @@ En ligne : https://clemtoon.github.io/whtanot_uploader/ (GitHub Pages, branche `
 | `index.html` | Généré, c'est la page publiée. Ne pas modifier à la main. |
 | `envoi-mail.gs` | Script Google Apps Script (Application Web) qui envoie le mail récapitulatif + CSV. |
 | `filigrane.png` | Logo PKG rond, ajouté en bas à droite de chaque photo. `filigrane.ps1` le régénère. |
-| `fond.mp4` | Fond animé de l’app, passé en vert par filtre CSS (Ectoplasma pixel art, épingle Pinterest de « Loopy »), en boucle, sans son, voilé en sombre. |
+| `fond.mp4` | Fond animé de l’app, saturé par filtre CSS (Ectoplasma pixel art, épingle Pinterest de « Loopy »), en boucle, sans son, voilé en sombre. |
 | `fond.jpg` | Image fixe de secours (chargement, mode économie d’énergie). |
 | `apple-touch-icon.png` | Icône iPhone. `logo.ps1` la régénère. |
 
@@ -57,5 +57,5 @@ Pour mettre à jour sans changer l'URL : Déployer, Gérer les déploiements, Mo
 ## Préférences de l'utilisateur
 
 - Échanges en français. Usage 100 % mobile (iPhone), le plus fluide possible, rien à saisir.
-- Style « Game Boy » : palette DMG (#0f380f #306230 #8bac0f #9bbc0f) + bouton A magenta, polices Press Start 2P et VT323 (Google Fonts).
+- Style « Game Boy Color » : coque violette, boîtes blanches à double bord (menus GBC), titre aux couleurs du logo COLOR, jaune pour Exporter/Ajouter, framboise pour le bouton A, polices Press Start 2P et VT323 (Google Fonts).
 - Veut des choses simples et gratuites ; préfère que Claude fasse les étapes lui-même.
