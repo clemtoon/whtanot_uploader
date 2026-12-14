@@ -1,14 +1,31 @@
-# Icône 180x180, même dessin que le SVG de template.html
+# Icône 180x180 pixel art : Game Boy Color violette avec une Poké Ball à l'écran (grille 20x20, pixels de 9 px)
 Add-Type -AssemblyName System.Drawing
+$grille = @(
+  '....................',
+  '...KKKKKKKKKKKKKK...',
+  '...KVVVVVVVVVVVVK...',
+  '...KVSSSSSSSSSSVK...',
+  '...KVSGGGGGGGGSVK...',
+  '...KVSGGKKKKGGSVK...',
+  '...KVSGKRRRRKGSVK...',
+  '...KVSGKRRRRKGSVK...',
+  '...KVSGKKWWKKGSVK...',
+  '...KVSGKWWWWKGSVK...',
+  '...KVSGGKKKKGGSVK...',
+  '...KVSGGGGGGGGSVK...',
+  '...KVSSSSSSSSSSVK...',
+  '...KVVVVVVVVVVVVK...',
+  '...KVVKVVVVVVVVVK...',
+  '...KVKKKVVVVVVRVK...',
+  '...KVVKVVVVVVRVVK...',
+  '...KVVVVVVVVVVVVK...',
+  '...KKKKKKKKKKKKKK...',
+  '....................'
+)
+$couleurs = @{ '.' = '#ffcf3f'; 'K' = '#181020'; 'V' = '#7b5cd6'; 'S' = '#3a3550'; 'G' = '#9ad7c8'; 'R' = '#e0245e'; 'W' = '#f8f8f0' }
 $b = New-Object Drawing.Bitmap 180, 180
 $g = [Drawing.Graphics]::FromImage($b)
-$g.SmoothingMode = 'AntiAlias'
-$g.Clear([Drawing.ColorTranslator]::FromHtml('#ffcc33'))
-$g.TranslateTransform(90, 90); $g.RotateTransform(-8); $g.TranslateTransform(-90, -90)
-$p = New-Object Drawing.Drawing2D.GraphicsPath
-$p.AddArc(46, 28, 28, 28, 180, 90); $p.AddArc(106, 28, 28, 28, 270, 90)
-$p.AddArc(106, 124, 28, 28, 0, 90); $p.AddArc(46, 124, 28, 28, 90, 90); $p.CloseFigure()
-$g.FillPath((New-Object Drawing.SolidBrush ([Drawing.ColorTranslator]::FromHtml('#111218'))), $p)
-$pts = [Drawing.Point[]]@('90,54','122,90','103,90','103,126','77,126','77,90','58,90' | ForEach-Object { $x, $y = $_ -split ','; New-Object Drawing.Point $x, $y })
-$g.FillPolygon((New-Object Drawing.SolidBrush ([Drawing.ColorTranslator]::FromHtml('#ffcc33'))), $pts)
+for ($y = 0; $y -lt 20; $y++) { for ($x = 0; $x -lt 20; $x++) {
+  $g.FillRectangle((New-Object Drawing.SolidBrush ([Drawing.ColorTranslator]::FromHtml($couleurs[[string]$grille[$y][$x]]))), $x * 9, $y * 9, 9, 9)
+} }
 $b.Save("$PSScriptRoot\apple-touch-icon.png", [Drawing.Imaging.ImageFormat]::Png)
