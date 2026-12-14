@@ -58,3 +58,8 @@ Pour mettre à jour sans changer l'URL : Déployer, Gérer les déploiements, Mo
 - Échanges en français. Usage 100 % mobile (iPhone), le plus fluide possible, rien à saisir.
 - Style « Game Boy Color » : coque violette, boîtes blanches à double bord (menus GBC), titre aux couleurs du logo COLOR, jaune pour Exporter/Ajouter, framboise pour le bouton A, polices Press Start 2P et VT323 (Google Fonts).
 - Veut des choses simples et gratuites ; préfère que Claude fasse les étapes lui-même.
+
+## Backlog = Issues GitHub
+Clément note les changements voulus en issues (app GitHub sur iPhone). Sur « traite le backlog » :
+lire les issues ouvertes (`curl -s https://api.github.com/repos/clemtoon/whtanot_uploader/issues?state=open`, pas de `gh` sur le PC),
+poser toutes les questions d'un coup, tout faire, une seule mise à jour publiée ; chaque commit dit `Closes #N` pour fermer l'issue au push.
