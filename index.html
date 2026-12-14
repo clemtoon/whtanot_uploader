@@ -116,6 +116,14 @@ video { width: 100%; height: 100%; object-fit: contain; }
 <p id="msg" role="alert"></p>
 
 <script>
+// Mise à jour auto : l’iPhone garde l’ancienne page en cache ; si le serveur a une version plus récente, on recharge
+const VERSION = "2026-12-14T00:53:28.809Z";
+const verifierMaj = () => fetch(location.pathname, { cache: 'reload' }).then(r => r.text()).then(t => {
+  const v = t.match(/const VERSION = "([^"]+)"/);
+  if (v && v[1] !== VERSION) location.reload();
+}).catch(() => {});
+verifierMaj();
+document.addEventListener('visibilitychange', () => document.hidden || verifierMaj());
 // iOS (surtout en app d’accueil) ignore parfois autoplay : on relance au chargement, au retour dans l’app et au premier toucher
 const fondAnime = document.querySelector('.fond');
 const relancer = () => fondAnime.play().catch(() => {});

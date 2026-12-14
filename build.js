@@ -38,6 +38,7 @@ const get = async u => { const r = await fetch('https://api.tcgdex.net/v2/fr/' +
 
   const html = fs.readFileSync('template.html', 'utf8')
     .replace('/*CORE*/', () => core)
+    .replace("/*VERSION*/'dev'", () => JSON.stringify(new Date().toISOString()))
     .replace('/*CARTES*/[]', () => JSON.stringify(cartes).replace(/</g, '\\u003c'));
   fs.writeFileSync('index.html', html);
   fs.writeFileSync('catalogue.csv', csv(cartes.flatMap(c => [ligne(c, true), ligne(c, false)])));
