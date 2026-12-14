@@ -15,7 +15,7 @@ En ligne : https://clemtoon.github.io/whtanot_uploader/ (GitHub Pages, branche `
 | `filigrane.png` | Logo PKG rond, ajouté en bas à droite de chaque photo. `filigrane.ps1` le régénère. |
 | `fond.mp4` | Fond animé de l’app, saturé par filtre CSS (Ectoplasma pixel art, épingle Pinterest de « Loopy »), en boucle, sans son, voilé en sombre. |
 | `fond.jpg` | Image fixe de secours (chargement, mode économie d’énergie). |
-| `apple-touch-icon.png` | Icône iPhone. `logo.ps1` la régénère. |
+| `apple-touch-icon.png` | Icône iPhone. Copie réduite de `../Whatupload-logo-v4.png` (script `../logos.ps1`) ; ne pas lancer `logo.ps1`, ancien logo. |
 
 Mise à jour : modifier `core.js` / `template.html`, `node build.js`, puis committer `index.html` et pousser.
 
