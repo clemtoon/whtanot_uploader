@@ -343,7 +343,8 @@ $('pousser').onclick = async () => {
       if (!t.startsWith('ok')) throw new Error(t.replace(/^erreur /, '').slice(0, 500) || 'HTTP ' + r.status);
       liste.splice(liste.indexOf(l), 1); sauver(); ok++;
     } catch (e) {
-      erreurs.push(l[2] + ' : ' + e.message);
+      // TypeError = réponse jamais reçue (réseau, app mise en arrière-plan) : la carte a peut-être été créée quand même
+      erreurs.push(l[2] + ' : ' + (e instanceof TypeError ? 'réponse perdue (' + e.message + '). Garde l’app ouverte pendant l’envoi, et regarde dans Whatnot si la carte y est avant de relancer.' : e.message));
       if (!ok) break; // échec dès la 1re carte : sûrement un réglage (jeton…), inutile d’insister
     }
   }

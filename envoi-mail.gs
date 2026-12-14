@@ -62,8 +62,10 @@ function whatnot(p) {
 function doPost(e) {
   const d = JSON.parse(e.postData.contents);
   if (d.whatnot) {
-    try { return ContentService.createTextOutput('ok ' + whatnot(d.whatnot)); }
-    catch (err) { return ContentService.createTextOutput('erreur ' + err.message); }
+    let rep;
+    try { rep = 'ok ' + whatnot(d.whatnot); } catch (err) { rep = 'erreur ' + err.message; }
+    console.log(d.whatnot.sku + ' → ' + rep); // visible dans Exécutions si l'iPhone perd la réponse
+    return ContentService.createTextOutput(rep);
   }
   MailApp.sendEmail({ to: Session.getEffectiveUser().getEmail(), subject: d.sujet || 'CSV Whatnot ' + d.nom,
     body: 'CSV en pièce jointe.', htmlBody: d.html, attachments: [Utilities.newBlob(d.csv, 'text/csv', d.nom)] });
