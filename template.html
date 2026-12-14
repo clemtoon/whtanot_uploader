@@ -22,7 +22,8 @@
 body { margin: 0; background: var(--violet); color: var(--g0); font: 22px/1.1 'VT323', monospace; }
 /* Fond animé aux couleurs saturées façon GBC, voile violet + lignes d'écran par-dessus */
 .fond { pointer-events: none; }
-/* Pas de bouton lecture iOS sur le fond */
+/* Pas de bouton lecture iOS : la vidéo reste invisible tant qu’elle ne tourne pas, l’image fixe est dessous */
+.video-fond { opacity: 0; transition: opacity .4s; } .video-fond.joue { opacity: 1; }
 .fond::-webkit-media-controls, .fond::-webkit-media-controls-start-playback-button, .fond::-webkit-media-controls-overlay-play-button { display: none !important; -webkit-appearance: none; }
 .fond { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 70% 45%; z-index: -2; /* Ectoplasma est à droite du centre de l’image : on le ramène au milieu de l’écran */ filter: saturate(1.5) contrast(1.1); }
 body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: rgba(61,43,122,.5); }
@@ -86,7 +87,8 @@ li, input { border-radius: 4px; box-shadow: inset 0 0 0 2px var(--g3), inset 0 0
 </style>
 </head>
 <body>
-<video class="fond" src="fond.mp4" poster="fond.jpg" autoplay muted loop playsinline aria-hidden="true"></video>
+<img class="fond" src="fond.jpg" alt="" aria-hidden="true">
+<video class="fond video-fond" src="fond.mp4" poster="fond.jpg" autoplay muted loop playsinline aria-hidden="true"></video>
 <main>
   <h1 class="marque"><img src="apple-touch-icon.png" alt="Whatupload"></h1>
   <div class="haut">
@@ -132,11 +134,15 @@ verifierMaj();
 document.addEventListener('visibilitychange', () => document.hidden || verifierMaj());
 // iOS refuse parfois autoplay (mode économie d’énergie) : on relance au chargement, au retour dans l’app,
 // et à chaque toucher tant que la vidéo ne tourne pas (une lecture lancée par un toucher est toujours acceptée)
-const fondAnime = document.querySelector('.fond');
+const fondAnime = document.querySelector('.video-fond');
+fondAnime.addEventListener('playing', () => fondAnime.classList.add('joue'));
+fondAnime.addEventListener('pause', () => fondAnime.classList.remove('joue'));
+if (!fondAnime.paused) fondAnime.classList.add('joue'); // autoplay parti avant ce script
 const relancer = () => fondAnime.play().catch(() => {});
 relancer();
 document.addEventListener('visibilitychange', () => document.hidden || relancer());
-for (const ev of ['touchstart', 'click']) document.addEventListener(ev, () => fondAnime.paused && relancer(), { passive: true });
+// touchend et non touchstart : iOS ne compte que touchend comme geste autorisant la lecture
+for (const ev of ['touchend', 'click']) document.addEventListener(ev, () => fondAnime.paused && relancer(), { passive: true });
 /*CORE*/
 const CARTES = /*CARTES*/[];
 const $ = id => document.getElementById(id);
