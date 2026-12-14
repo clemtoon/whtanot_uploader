@@ -1,7 +1,7 @@
 // node build.js [ancien.csv] : télécharge les cartes, écrit index.html et catalogue.csv
 const fs = require('fs'), assert = require('assert');
 const core = fs.readFileSync('core.js', 'utf8');
-const { ligne, csv, chercher } = new Function(core + 'return { ligne, csv, chercher };')();
+const { ligne, csv, chercher, produitWhatnot, SETS_WHATNOT, RARETES_WHATNOT } = new Function(core + 'return { ligne, csv, chercher, produitWhatnot, SETS_WHATNOT, RARETES_WHATNOT };')();
 
 const SETS = [['base1','BASE'],['base2','JUNGLE'],['base3','FOSSIL'],['base5','ROCKET'],['neo1','NEOGEN'],['neo2','NEODIS'],['neo3','NEOREV'],['neo4','NEODES']];
 const CORRECTIONS = { 'Élector': 'Électhor' };
@@ -27,6 +27,10 @@ const get = async u => { const r = await fetch('https://api.tcgdex.net/v2/fr/' +
   assert.deepStrictEqual([tarif(ecto[0], false), tarif(ecto[0], true), tarif(ecto[1], true), tarif(ecto[1], false)], [15, 15, 5, 3]);
   assert(ligne(ecto[0], true)[3].includes('\nLangue : Français · Rareté : Rare Holo · Ensemble : Fossile\n'));
   assert(!ligne({ ...ecto[1], r: undefined }, false)[3].includes('Rareté'));
+  const pw = produitWhatnot(ligne(ecto[0], true, 15, ['https://i.ibb.co/a.jpg', 'https://i.ibb.co/b.jpg']), cartes);
+  assert(pw.sku === 'PKM-FOSSIL-ED1-005' && pw.prix === '15' && pw.photos.length === 2);
+  assert(JSON.stringify(pw.attributs) === JSON.stringify([{ id: '936', value: 'Fossil' }, { id: '937', value: 'French' }, { id: '893', value: 'Card' }, { id: '894', value: 'Rare' }, { id: '197', value: '05/62' }]), JSON.stringify(pw.attributs));
+  assert(cartes.every(c => SETS_WHATNOT[c.c] && RARETES_WHATNOT[c.r]), 'set ou rareté sans équivalent Whatnot');
   assert(csv([['a,b', 'c"d']]).includes('"a,b","c""d"'));
 
   if (process.argv[2]) { // les lignes ED1 doivent redonner l'ancien CSV

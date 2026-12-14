@@ -36,7 +36,8 @@ input { background: var(--g3); color: var(--g0); border: 3px solid var(--g0); bo
 input::placeholder { color: var(--g1); }
 :focus-visible { outline: 3px dashed var(--g3); outline-offset: 3px; }
 ul { list-style: none; margin: 0; padding: 0; }
-main { max-width: 32rem; margin: 0 auto; padding: env(safe-area-inset-top) 12px 110px; }
+main { max-width: 32rem; margin: 0 auto; padding: env(safe-area-inset-top) 12px 170px; }
+#pousser { margin-top: 10px; padding: 10px; font-size: 10px; }
 .marque { display: flex; justify-content: center; margin: 0; padding-top: 12px; }
 .marque img { width: 120px; height: 120px; image-rendering: pixelated; border: 3px solid var(--g0); border-radius: 22px; box-shadow: 5px 5px 0 var(--g0); }
 .haut { position: sticky; top: env(safe-area-inset-top); padding: 14px 0; z-index: 1; }
@@ -96,7 +97,7 @@ li, input { border-radius: 4px; box-shadow: inset 0 0 0 2px var(--g3), inset 0 0
   <ul id="liste"></ul>
 
 </main>
-<div class="bas verre"><button class="primaire large" id="export">Exporter le CSV</button></div>
+<div class="bas verre"><button class="primaire large" id="export">Exporter le CSV</button><button class="large" id="pousser">Pousser vers Whatnot</button></div>
 
 <section id="fiche" hidden aria-label="Fiche carte">
   <div class="entete">
@@ -121,7 +122,7 @@ li, input { border-radius: 4px; box-shadow: inset 0 0 0 2px var(--g3), inset 0 0
 
 <script>
 // Mise à jour auto : l’iPhone garde l’ancienne page en cache ; si le serveur a une version plus récente, on recharge
-const VERSION = "2026-12-14T02:00:53.482Z";
+const VERSION = "2026-12-14T17:08:38.771Z";
 const verifierMaj = () => fetch(location.pathname, { cache: 'reload' }).then(r => r.text()).then(t => {
   const v = t.match(/const VERSION = "([^"]+)"/);
   if (v && v[1] !== VERSION) location.reload();
@@ -146,6 +147,19 @@ const tarif = (c, ed1) => c.h ? 15 : ed1 ? 5 : 3;
 
 // Rareté TCGdex (Commune, Peu Commune, Rare) ; omise si inconnue
 const infos = c => ['Langue : Français', c.r && 'Rareté : ' + (c.h ? 'Rare Holo' : c.r), 'Ensemble : ' + c.s].filter(Boolean).join(' · ');
+
+// Attributs Whatnot de la catégorie Pokémon Cards (taxonomie officielle, catégorie 2) ; un attribut inconnu n’est pas envoyé
+const SETS_WHATNOT = { BASE: 'Base Set', JUNGLE: 'Jungle', FOSSIL: 'Fossil', ROCKET: 'Team Rocket', NEOGEN: 'Neo Genesis', NEODIS: 'Neo Discovery', NEOREV: 'Neo Revelation', NEODES: 'Neo Destiny' };
+const RARETES_WHATNOT = { 'Commune': 'Common', 'Peu Commune': 'Uncommon', 'Rare': 'Rare' };
+const attributsWhatnot = c => [['936', SETS_WHATNOT[c.c]], ['937', 'French'], ['893', 'Card'], ['894', RARETES_WHATNOT[c.r]], ['197', numero(c)]]
+  .filter(([, value]) => value).map(([id, value]) => ({ id, value }));
+
+// Produit à créer par l’API Whatnot, à partir d’une ligne du CSV (la carte est retrouvée par son SKU)
+function produitWhatnot(l, cartes) {
+  const [, code, i] = l[12].match(/^PKM-(\w+)-(?:ED1-)?(\d+)/) || [];
+  const c = cartes.find(c => c.c === code && c.i === +i);
+  return { titre: l[2], description: l[3], prix: String(l[6]), sku: l[12], photos: l.slice(13).filter(Boolean), attributs: c ? attributsWhatnot(c) : [] };
+}
 
 function ligne(c, ed1, prix = tarif(c, ed1), photos = []) {
   return ['Trading Card Games', 'Cartes Pokémon',
@@ -360,6 +374,33 @@ $('export').onclick = async () => {
   }
   el('a', { href: URL.createObjectURL(fichier), download: fichier.name }).click();
   fait();
+};
+
+// Essai direct sur Whatnot, carte par carte, via le script Google ; le CSV reste le chemin principal
+$('pousser').onclick = async () => {
+  const url = localStorage.getItem('mail'), b = $('pousser');
+  const dire = (t, ms) => { $('msg').textContent = t; setTimeout(() => $('msg').textContent === t && ($('msg').textContent = ''), ms); };
+  if (!liste.length) return dire('La liste est vide.', 2000);
+  if (!url) return dire('Script Google manquant : ouvre l’app avec ton lien complet.', 6000);
+  if (!confirm(`Créer ${liste.length} carte(s) directement dans ton inventaire Whatnot ?\nLes cartes créées sont retirées de la liste ; les autres restent pour le CSV.`)) return;
+  b.disabled = $('export').disabled = true;
+  const total = liste.length, erreurs = [];
+  let ok = 0;
+  for (const l of [...liste]) {
+    b.textContent = `Whatnot ${ok + erreurs.length + 1}/${total}…`;
+    try {
+      const r = await fetch(url, { method: 'POST', body: JSON.stringify({ whatnot: produitWhatnot(l, CARTES) }) });
+      const t = await r.text();
+      if (!t.startsWith('ok')) throw new Error(t.replace(/^erreur /, '').slice(0, 200) || 'HTTP ' + r.status);
+      liste.splice(liste.indexOf(l), 1); sauver(); ok++;
+    } catch (e) {
+      erreurs.push(l[2] + ' : ' + e.message);
+      if (!ok) break; // échec dès la 1re carte : sûrement un réglage (jeton…), inutile d’insister
+    }
+  }
+  b.disabled = $('export').disabled = false; b.textContent = 'Pousser vers Whatnot';
+  if (erreurs.length) dire(`${ok} carte(s) créée(s) sur Whatnot, échec pour les autres (restées dans la liste). ${erreurs[0]}`, 15000);
+  else dire(`${ok} carte(s) créée(s) dans ton inventaire Whatnot ✓`, 5000);
 };
 
 /* --- Mail récapitulatif (styles en ligne : Gmail ignore les feuilles de style) --- */

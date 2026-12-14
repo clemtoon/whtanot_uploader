@@ -10,6 +10,19 @@ const tarif = (c, ed1) => c.h ? 15 : ed1 ? 5 : 3;
 // Rareté TCGdex (Commune, Peu Commune, Rare) ; omise si inconnue
 const infos = c => ['Langue : Français', c.r && 'Rareté : ' + (c.h ? 'Rare Holo' : c.r), 'Ensemble : ' + c.s].filter(Boolean).join(' · ');
 
+// Attributs Whatnot de la catégorie Pokémon Cards (taxonomie officielle, catégorie 2) ; un attribut inconnu n’est pas envoyé
+const SETS_WHATNOT = { BASE: 'Base Set', JUNGLE: 'Jungle', FOSSIL: 'Fossil', ROCKET: 'Team Rocket', NEOGEN: 'Neo Genesis', NEODIS: 'Neo Discovery', NEOREV: 'Neo Revelation', NEODES: 'Neo Destiny' };
+const RARETES_WHATNOT = { 'Commune': 'Common', 'Peu Commune': 'Uncommon', 'Rare': 'Rare' };
+const attributsWhatnot = c => [['936', SETS_WHATNOT[c.c]], ['937', 'French'], ['893', 'Card'], ['894', RARETES_WHATNOT[c.r]], ['197', numero(c)]]
+  .filter(([, value]) => value).map(([id, value]) => ({ id, value }));
+
+// Produit à créer par l’API Whatnot, à partir d’une ligne du CSV (la carte est retrouvée par son SKU)
+function produitWhatnot(l, cartes) {
+  const [, code, i] = l[12].match(/^PKM-(\w+)-(?:ED1-)?(\d+)/) || [];
+  const c = cartes.find(c => c.c === code && c.i === +i);
+  return { titre: l[2], description: l[3], prix: String(l[6]), sku: l[12], photos: l.slice(13).filter(Boolean), attributs: c ? attributsWhatnot(c) : [] };
+}
+
 function ligne(c, ed1, prix = tarif(c, ed1), photos = []) {
   return ['Trading Card Games', 'Cartes Pokémon',
     `${c.n} ${numero(c)} - ${c.s}${ed1 ? ' - EDITION 1' : ''}`,

@@ -36,7 +36,8 @@ input { background: var(--g3); color: var(--g0); border: 3px solid var(--g0); bo
 input::placeholder { color: var(--g1); }
 :focus-visible { outline: 3px dashed var(--g3); outline-offset: 3px; }
 ul { list-style: none; margin: 0; padding: 0; }
-main { max-width: 32rem; margin: 0 auto; padding: env(safe-area-inset-top) 12px 110px; }
+main { max-width: 32rem; margin: 0 auto; padding: env(safe-area-inset-top) 12px 170px; }
+#pousser { margin-top: 10px; padding: 10px; font-size: 10px; }
 .marque { display: flex; justify-content: center; margin: 0; padding-top: 12px; }
 .marque img { width: 120px; height: 120px; image-rendering: pixelated; border: 3px solid var(--g0); border-radius: 22px; box-shadow: 5px 5px 0 var(--g0); }
 .haut { position: sticky; top: env(safe-area-inset-top); padding: 14px 0; z-index: 1; }
@@ -96,7 +97,7 @@ li, input { border-radius: 4px; box-shadow: inset 0 0 0 2px var(--g3), inset 0 0
   <ul id="liste"></ul>
 
 </main>
-<div class="bas verre"><button class="primaire large" id="export">Exporter le CSV</button></div>
+<div class="bas verre"><button class="primaire large" id="export">Exporter le CSV</button><button class="large" id="pousser">Pousser vers Whatnot</button></div>
 
 <section id="fiche" hidden aria-label="Fiche carte">
   <div class="entete">
@@ -322,6 +323,33 @@ $('export').onclick = async () => {
   }
   el('a', { href: URL.createObjectURL(fichier), download: fichier.name }).click();
   fait();
+};
+
+// Essai direct sur Whatnot, carte par carte, via le script Google ; le CSV reste le chemin principal
+$('pousser').onclick = async () => {
+  const url = localStorage.getItem('mail'), b = $('pousser');
+  const dire = (t, ms) => { $('msg').textContent = t; setTimeout(() => $('msg').textContent === t && ($('msg').textContent = ''), ms); };
+  if (!liste.length) return dire('La liste est vide.', 2000);
+  if (!url) return dire('Script Google manquant : ouvre l’app avec ton lien complet.', 6000);
+  if (!confirm(`Créer ${liste.length} carte(s) directement dans ton inventaire Whatnot ?\nLes cartes créées sont retirées de la liste ; les autres restent pour le CSV.`)) return;
+  b.disabled = $('export').disabled = true;
+  const total = liste.length, erreurs = [];
+  let ok = 0;
+  for (const l of [...liste]) {
+    b.textContent = `Whatnot ${ok + erreurs.length + 1}/${total}…`;
+    try {
+      const r = await fetch(url, { method: 'POST', body: JSON.stringify({ whatnot: produitWhatnot(l, CARTES) }) });
+      const t = await r.text();
+      if (!t.startsWith('ok')) throw new Error(t.replace(/^erreur /, '').slice(0, 200) || 'HTTP ' + r.status);
+      liste.splice(liste.indexOf(l), 1); sauver(); ok++;
+    } catch (e) {
+      erreurs.push(l[2] + ' : ' + e.message);
+      if (!ok) break; // échec dès la 1re carte : sûrement un réglage (jeton…), inutile d’insister
+    }
+  }
+  b.disabled = $('export').disabled = false; b.textContent = 'Pousser vers Whatnot';
+  if (erreurs.length) dire(`${ok} carte(s) créée(s) sur Whatnot, échec pour les autres (restées dans la liste). ${erreurs[0]}`, 15000);
+  else dire(`${ok} carte(s) créée(s) dans ton inventaire Whatnot ✓`, 5000);
 };
 
 /* --- Mail récapitulatif (styles en ligne : Gmail ignore les feuilles de style) --- */

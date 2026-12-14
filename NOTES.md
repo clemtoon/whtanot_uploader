@@ -27,8 +27,7 @@ Mise à jour : modifier `core.js` / `template.html`, `node build.js`, puis commi
 - Le profil « De 20 g à <100 g » contient des **espaces insécables** (U+00A0) : à garder tels quels.
 - Les retours à la ligne dans la description passent dans un champ CSV entre guillemets.
 - Image URL 1 = photo affichée en premier. On envoie face puis dos, dans l'ordre de prise de vue.
-- Seller API (developers.whatnot.com) : REST, bloque les appels depuis un navigateur (CORS), il faudrait passer par un serveur.
-  Essayé puis abandonné à la demande de l'utilisateur.
+- Seller API (developers.whatnot.com, doc pour IA : /llms.txt et /api-reference/openapi.json) : REST, bloque les appels depuis un navigateur (CORS) → relais par le script Google.
 
 **Données cartes**
 - TCGdex (`https://api.tcgdex.net/v2/fr/...`) a les noms FR, numéros, holo (`variants.holo && !variants.normal`), rareté, images.
@@ -44,7 +43,7 @@ Mise à jour : modifier `core.js` / `template.html`, `node build.js`, puis commi
 
 **Hébergement des photos** : ImgBB (gratuit, CORS ouvert). Cloudinary écarté, jugé peu pratique.
 
-**Mail** : Google Apps Script `doPost` en Application Web (« Exécuter en tant que : Moi », « Accès : Tout le monde »).
+**Mail + relais Whatnot** : Google Apps Script `doPost` (bouton « Pousser vers Whatnot » : `{whatnot: produitWhatnot(...)}` → API Seller v2, jeton dans la propriété WHATNOT_TOKEN, attributs set/langue/rareté/n° via la taxonomie, catégorie 2) en Application Web (« Exécuter en tant que : Moi », « Accès : Tout le monde »).
 Pour mettre à jour sans changer l'URL : Déployer, Gérer les déploiements, Modifier, Nouvelle version.
 
 ## Règles métier
