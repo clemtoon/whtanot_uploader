@@ -12,7 +12,16 @@ function appel(methode, chemin, corps) {
     payload: corps ? JSON.stringify(corps) : undefined
   });
   const code = r.getResponseCode(), texte = r.getContentText();
-  if (code >= 300) throw new Error(methode.toUpperCase() + ' ' + chemin + ' ' + code + ' ' + texte.slice(0, 300));
+  if (code >= 300) {
+    // Réponse d'erreur Whatnot rendue lisible : champ fautif + raison
+    let info = texte.slice(0, 500);
+    try {
+      const j = JSON.parse(texte);
+      info = Array.isArray(j.detail) ? j.detail.map(function (x) { return x.loc.slice(1).join('.') + ' : ' + x.msg; }).join(' ; ')
+        : [j.title, j.detail, j.param && '(champ ' + j.param + ')'].filter(Boolean).join(' – ');
+    } catch (e) {}
+    throw new Error(methode.toUpperCase() + ' ' + chemin + ' ' + code + ' ' + info);
+  }
   return texte ? JSON.parse(texte) : {};
 }
 
