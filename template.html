@@ -4,64 +4,75 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#111218">
+<meta name="theme-color" content="#0f380f">
 <title>Whatupload</title>
 <meta name="apple-mobile-web-app-title" content="Whatupload">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap">
 <style>
-:root { color-scheme: dark; --fond: #111218; --bloc: #1c1e27; --bord: #30333f; --accent: #ffcc33; --texte: #f3f3f5; --doux: #9a9dab; }
+/* Style Game Boy : 4 tons de vert (palette DMG), police pixel, cadres et ombres en escalier */
+:root { color-scheme: light; --g0: #0f380f; --g1: #306230; --g2: #8bac0f; --g3: #9bbc0f; --a: #9a2257; --pixel: 'Press Start 2P', monospace; }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 [hidden] { display: none !important; }
-body { margin: 0; background: var(--fond); color: var(--texte); font: 16px system-ui, sans-serif; }
-/* Fond animé (image fixe en attendant ou si la vidéo ne se lance pas) + voile sombre par-dessus */
-.fond { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
-body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: linear-gradient(rgba(17,18,24,.55), rgba(17,18,24,.8)); }
-.verre { background: rgba(17,18,24,.6); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+body { margin: 0; background: var(--g0); color: var(--g0); font: 22px/1.1 'VT323', monospace; }
+/* Fond animé passé en vert Game Boy, voile + lignes d'écran par-dessus */
+.fond { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; filter: grayscale(1) contrast(1.3) sepia(1) hue-rotate(35deg) saturate(1.6) brightness(.75); }
+body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: rgba(15,56,15,.45); }
+body::after { content: ""; position: fixed; inset: 0; z-index: 9; pointer-events: none; background: repeating-linear-gradient(transparent 0 2px, rgba(15,56,15,.12) 2px 3px); }
+.verre { background: var(--g1); border-top: 4px solid var(--g0); }
 button, input { font: inherit; color: inherit; }
-button { cursor: pointer; border: 1px solid var(--bord); background: var(--bloc); border-radius: 12px; padding: 12px 16px; touch-action: manipulation; }
+button { cursor: pointer; border: 3px solid var(--g0); background: var(--g3); color: var(--g0); border-radius: 0; padding: 10px 14px; touch-action: manipulation; font: 11px/1.4 var(--pixel); box-shadow: 3px 3px 0 var(--g0); }
+button:active { transform: translate(3px, 3px); box-shadow: none; }
 button:disabled { opacity: .5; }
-input { background: var(--bloc); border: 1px solid var(--bord); border-radius: 12px; padding: 14px; width: 100%; }
-:focus-visible { outline: 2px solid var(--accent); }
+input { background: var(--g3); color: var(--g0); border: 3px solid var(--g0); border-radius: 0; padding: 10px 12px; width: 100%; box-shadow: 3px 3px 0 var(--g0); }
+input::placeholder { color: var(--g1); }
+:focus-visible { outline: 3px dashed var(--g3); outline-offset: 3px; }
 ul { list-style: none; margin: 0; padding: 0; }
 main { max-width: 32rem; margin: 0 auto; padding: 0 12px 110px; }
-.marque { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 0; padding-top: 12px; font-size: 24px; letter-spacing: -.02em; }
-.marque span { color: var(--accent); }
-.haut { position: sticky; top: 0; padding: 12px 0; z-index: 1; }
-#q { font-size: 18px; }
-li { margin-bottom: 8px; display: flex; gap: 12px; align-items: center; background: var(--bloc); border-radius: 14px; padding: 8px; }
-li img { width: 48px; height: 66px; object-fit: cover; border-radius: 6px; }
+.marque { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 0; padding-top: 16px; font: 18px var(--pixel); color: var(--g3); text-shadow: 3px 3px 0 var(--g0); }
+.marque span { color: var(--g2); }
+.marque svg { filter: drop-shadow(3px 3px 0 var(--g0)); }
+.haut { position: sticky; top: 0; padding: 14px 0; z-index: 1; }
+#q { font-size: 24px; }
+li { margin-bottom: 10px; display: flex; gap: 12px; align-items: center; background: var(--g3); border: 3px solid var(--g0); box-shadow: 3px 3px 0 var(--g0); padding: 6px; }
+li img { width: 48px; height: 66px; object-fit: cover; border: 2px solid var(--g0); }
 li span { flex: 1; }
-small { color: var(--doux); }
-.choix { flex: 1; display: flex; gap: 12px; align-items: center; text-align: left; border: 0; padding: 0; }
-.holo { color: var(--accent); }
-h2 { font-size: 14px; text-transform: uppercase; letter-spacing: .08em; color: var(--doux); }
-.bas { position: fixed; bottom: 0; left: 0; right: 0; padding: 12px 12px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--bord); }
-.primaire { background: var(--accent); border-color: var(--accent); color: #17150a; font-weight: 700; }
+small { color: var(--g1); }
+li button { box-shadow: none; padding: 8px 10px; }
+.choix { flex: 1; display: flex; gap: 12px; align-items: center; text-align: left; border: 0; padding: 0; box-shadow: none; background: none; font: inherit; }
+.choix:active { transform: none; }
+.holo { color: var(--a); }
+h2 { font: 11px var(--pixel); color: var(--g3); text-shadow: 2px 2px 0 var(--g0); }
+.bas { position: fixed; bottom: 0; left: 0; right: 0; padding: 12px 12px calc(12px + env(safe-area-inset-bottom)); }
+.primaire { background: var(--a); color: var(--g3); }
 .titre-liste { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.titre-liste button { padding: 8px 12px; font-size: 14px; color: var(--doux); }
-.large { display: block; width: 100%; max-width: 32rem; margin: 0 auto; }
+.titre-liste button { padding: 8px 10px; font-size: 9px; }
+.large { display: block; width: 100%; max-width: 32rem; margin: 0 auto; padding: 14px; font-size: 13px; }
 
-#fiche { position: fixed; inset: 0; z-index: 2; background: var(--fond); display: flex; flex-direction: column; gap: 8px; padding: 8px 12px calc(10px + env(safe-area-inset-bottom)); max-width: 32rem; margin: 0 auto; }
+#fiche { position: fixed; inset: 0; z-index: 2; background: var(--g2); display: flex; flex-direction: column; gap: 10px; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); max-width: 32rem; margin: 0 auto; }
 .entete { display: flex; gap: 10px; align-items: center; }
-.entete strong { flex: 1; line-height: 1.25; }
-.vue { flex: 1; min-height: 0; background: #000; border-radius: 16px; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+.entete strong { flex: 1; line-height: 1.1; font-size: 24px; }
+.vue { flex: 1; min-height: 0; background: var(--g0); border: 4px solid var(--g0); box-shadow: inset 0 0 0 3px var(--g1); overflow: hidden; display: flex; align-items: center; justify-content: center; }
 video { width: 100%; height: 100%; object-fit: contain; }
-#vignettes { display: flex; gap: 8px; overflow-x: auto; height: 68px; flex: none; }
-#vignettes button { position: relative; padding: 0; width: 50px; flex: none; overflow: hidden; }
+#vignettes { display: flex; gap: 8px; overflow-x: auto; height: 68px; flex: none; padding: 0 3px 3px 0; }
+#vignettes button { position: relative; padding: 0; width: 50px; flex: none; overflow: hidden; box-shadow: none; }
 #vignettes img { width: 100%; height: 100%; object-fit: cover; display: block; }
-#vignettes b { position: absolute; inset: auto 0 0 0; font-size: 11px; background: #000b; }
-#vignettes .echec { border: 2px solid #ff5d5d; }
-.reglages { display: flex; gap: 8px; }
+#vignettes b { position: absolute; inset: auto 0 0 0; font: 7px/1.6 var(--pixel); background: var(--g0); color: var(--g3); }
+#vignettes .echec { border-color: var(--a); }
+.reglages { display: flex; gap: 10px; }
 .reglages button { flex: 1; }
-.reglages button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); font-weight: 700; }
-.reglages label { display: flex; align-items: center; gap: 6px; width: 7rem; }
-.reglages input { text-align: right; padding: 10px; font-weight: 700; }
+.reglages button[aria-pressed="true"] { background: var(--g0); color: var(--g3); }
+.reglages label { display: flex; align-items: center; gap: 6px; width: 7rem; font: 14px var(--pixel); }
+.reglages input { text-align: right; padding: 8px; font-size: 26px; }
 .actions { display: grid; grid-template-columns: 1fr auto 1fr; gap: 12px; align-items: center; }
-#declic { width: 72px; height: 72px; border-radius: 50%; background: #fff; border: 5px solid var(--bord); padding: 0; }
-#declic:active { transform: scale(.92); }
-.actions > button:not(#declic) { height: 56px; padding: 0 8px; }
-#msg { position: fixed; top: 64px; left: 12px; right: 12px; z-index: 3; background: #b3261e; color: #fff; padding: 10px 14px; border-radius: 10px; margin: 0; }
+/* Déclencheur = bouton A de la console */
+#declic { width: 72px; height: 72px; border-radius: 50%; background: var(--a); border: 4px solid var(--g0); padding: 0; box-shadow: 4px 4px 0 var(--g0); position: relative; }
+#declic::after { content: "A"; color: var(--g3); font: 18px var(--pixel); }
+#declic:active { transform: translate(4px, 4px); box-shadow: none; }
+.actions > button:not(#declic) { height: 56px; padding: 0 6px; font-size: 10px; }
+#msg { position: fixed; top: 64px; left: 12px; right: 12px; z-index: 3; background: var(--g0); color: var(--g3); border: 3px solid var(--a); padding: 10px 14px; margin: 0; }
 #msg:empty { display: none; }
 </style>
 </head>
@@ -69,7 +80,7 @@ video { width: 100%; height: 100%; object-fit: contain; }
 <video class="fond" src="fond.mp4" poster="fond.jpg" autoplay muted loop playsinline aria-hidden="true"></video>
 <main>
   <h1 class="marque">
-    <svg width="40" height="40" viewBox="0 0 180 180" aria-hidden="true"><rect width="180" height="180" rx="40" fill="#ffcc33"/><g transform="rotate(-8 90 90)"><rect x="46" y="28" width="88" height="124" rx="14" fill="#111218"/><path d="M90 54l32 36h-19v36H77V90H58z" fill="#ffcc33"/></g></svg>
+    <svg width="40" height="40" viewBox="0 0 180 180" aria-hidden="true"><rect width="180" height="180" rx="40" fill="#9bbc0f"/><g transform="rotate(-8 90 90)"><rect x="46" y="28" width="88" height="124" rx="14" fill="#0f380f"/><path d="M90 54l32 36h-19v36H77V90H58z" fill="#9bbc0f"/></g></svg>
     <div>What<span>upload</span></div>
   </h1>
   <div class="haut">
@@ -77,7 +88,7 @@ video { width: 100%; height: 100%; object-fit: contain; }
   </div>
   <ul id="res"></ul>
 
-  <div class="titre-liste"><h2>Ma liste (<span id="nb">0</span>)</h2><button id="vider">🗑 Tout supprimer</button></div>
+  <div class="titre-liste"><h2>Ma liste (<span id="nb">0</span>)</h2><button id="vider">Tout suppr.</button></div>
   <ul id="liste"></ul>
 
 </main>
@@ -95,9 +106,9 @@ video { width: 100%; height: 100%; object-fit: contain; }
     <label><input id="prix" type="number" min="1" step="1" inputmode="numeric" aria-label="Prix en euros">€</label>
   </div>
   <div class="actions">
-    <button id="importer">🖼️ Importer</button>
+    <button id="importer">Importer</button>
     <button id="declic" aria-label="Prendre la photo"></button>
-    <button id="ajouter" class="primaire">Ajouter ✓</button>
+    <button id="ajouter" class="primaire">Ajouter</button>
   </div>
   <input id="fichiers" type="file" accept="image/*" multiple hidden>
   <input id="natif" type="file" accept="image/*" capture="environment" hidden>
@@ -247,7 +258,7 @@ $('ajouter').onclick = async () => {
   occupe = true; $('ajouter').disabled = true; $('ajouter').textContent = 'Envoi…'; $('msg').textContent = '';
   lot.filter(p => p.echec).forEach(lancer);
   await Promise.all(lot.map(p => p.envoi));
-  occupe = false; $('ajouter').disabled = false; $('ajouter').textContent = 'Ajouter ✓';
+  occupe = false; $('ajouter').disabled = false; $('ajouter').textContent = 'Ajouter';
   if (carte !== c || photos !== lot || lot.some(p => !p.url)) return; // annulé ou en échec
 
   // Ordre de prise de vue : la face (1re photo) va dans Image URL 1
