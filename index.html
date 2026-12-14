@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<!-- Le fond passe sous l’heure et la batterie au lieu d’une bande unie -->
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#3d2b7a">
 <title>Whatupload</title>
 <meta name="apple-mobile-web-app-title" content="Whatupload">
@@ -18,10 +21,10 @@
 [hidden] { display: none !important; }
 body { margin: 0; background: var(--violet); color: var(--g0); font: 22px/1.1 'VT323', monospace; }
 /* Fond animé aux couleurs saturées façon GBC, voile violet + lignes d'écran par-dessus */
-.fond { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; filter: saturate(1.5) contrast(1.1); }
+.fond { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 70% 45%; z-index: -2; /* Ectoplasma est à droite du centre de l’image : on le ramène au milieu de l’écran */ filter: saturate(1.5) contrast(1.1); }
 body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: rgba(61,43,122,.5); }
 body::after { content: ""; position: fixed; inset: 0; z-index: 9; pointer-events: none; background: repeating-linear-gradient(transparent 0 2px, rgba(24,16,32,.1) 2px 3px); }
-.verre { background: var(--violet); border-top: 4px solid var(--g0); }
+.verre { background: linear-gradient(transparent, rgba(24,16,32,.55)); }
 button, input { font: inherit; color: inherit; }
 button { cursor: pointer; border: 3px solid var(--g0); background: var(--g3); color: var(--g0); border-radius: 0; padding: 10px 14px; touch-action: manipulation; font: 11px/1.4 var(--pixel); box-shadow: 3px 3px 0 var(--g0); }
 button:active { transform: translate(3px, 3px); box-shadow: none; }
@@ -30,7 +33,7 @@ input { background: var(--g3); color: var(--g0); border: 3px solid var(--g0); bo
 input::placeholder { color: var(--g1); }
 :focus-visible { outline: 3px dashed var(--g3); outline-offset: 3px; }
 ul { list-style: none; margin: 0; padding: 0; }
-main { max-width: 32rem; margin: 0 auto; padding: 0 12px 110px; }
+main { max-width: 32rem; margin: 0 auto; padding: env(safe-area-inset-top) 12px 110px; }
 /* Logo = écran de console rétro, comme l’icône : coque sombre, voyant rouge, écran crème */
 .marque { display: flex; justify-content: center; margin: 0; padding-top: 16px; font-weight: normal; }
 .console { position: relative; background: #2c2c40; border: 3px solid var(--g0); border-radius: 3px 3px 18px 3px; padding: 18px 12px 12px; box-shadow: 5px 5px 0 var(--g0); }
@@ -39,7 +42,7 @@ main { max-width: 32rem; margin: 0 auto; padding: 0 12px 110px; }
 .ecran .w { color: #4a2480; text-shadow: 2px 2px 0 #c9b6f2; }
 .ecran b { font-weight: normal; text-shadow: 2px 2px 0 var(--g0); }
 .ecran b:nth-child(5n+1) { color: var(--a); } .ecran b:nth-child(5n+2) { color: #b07cff; } .ecran b:nth-child(5n+3) { color: #4fbf5a; } .ecran b:nth-child(5n+4) { color: #f5c518; } .ecran b:nth-child(5n) { color: #3b82f6; }
-.haut { position: sticky; top: 0; padding: 14px 0; z-index: 1; }
+.haut { position: sticky; top: env(safe-area-inset-top); padding: 14px 0; z-index: 1; }
 #q { font-size: 24px; }
 li { margin-bottom: 10px; display: flex; gap: 12px; align-items: center; background: var(--g3); border: 3px solid var(--g0); box-shadow: 3px 3px 0 var(--g0); padding: 6px; }
 li img { width: 48px; height: 66px; object-fit: cover; border: 2px solid var(--g0); }
@@ -56,7 +59,7 @@ h2 { font: 11px var(--pixel); color: var(--g3); text-shadow: 2px 2px 0 var(--g0)
 .titre-liste button { padding: 8px 10px; font-size: 9px; }
 .large { display: block; width: 100%; max-width: 32rem; margin: 0 auto; padding: 14px; font-size: 13px; }
 
-#fiche { position: fixed; inset: 0; z-index: 2; background: var(--g2); display: flex; flex-direction: column; gap: 10px; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); max-width: 32rem; margin: 0 auto; }
+#fiche { position: fixed; inset: 0; z-index: 2; background: var(--g2); display: flex; flex-direction: column; gap: 10px; padding: calc(10px + env(safe-area-inset-top)) 12px calc(10px + env(safe-area-inset-bottom)); max-width: 32rem; margin: 0 auto; }
 .entete { display: flex; gap: 10px; align-items: center; }
 .entete strong { flex: 1; line-height: 1.1; font-size: 24px; }
 .vue { flex: 1; min-height: 0; background: var(--g0); border: 4px solid var(--g0); box-shadow: inset 0 0 0 3px var(--g1); overflow: hidden; display: flex; align-items: center; justify-content: center; }
@@ -79,7 +82,7 @@ li, input { border-radius: 4px; box-shadow: inset 0 0 0 2px var(--g3), inset 0 0
 #declic::after { content: "A"; color: var(--g3); font: 18px var(--pixel); }
 #declic:active { transform: translate(4px, 4px); box-shadow: none; }
 .actions > button:not(#declic) { height: 56px; padding: 0 6px; font-size: 10px; }
-#msg { position: fixed; top: 64px; left: 12px; right: 12px; z-index: 3; background: var(--g0); color: var(--g3); border: 3px solid var(--a); padding: 10px 14px; margin: 0; }
+#msg { position: fixed; top: calc(64px + env(safe-area-inset-top)); left: 12px; right: 12px; z-index: 3; background: var(--g0); color: var(--g3); border: 3px solid var(--a); padding: 10px 14px; margin: 0; }
 #msg:empty { display: none; }
 </style>
 </head>
@@ -123,7 +126,7 @@ li, input { border-radius: 4px; box-shadow: inset 0 0 0 2px var(--g3), inset 0 0
 
 <script>
 // Mise à jour auto : l’iPhone garde l’ancienne page en cache ; si le serveur a une version plus récente, on recharge
-const VERSION = "2026-12-14T01:27:07.857Z";
+const VERSION = "2026-12-14T01:39:04.402Z";
 const verifierMaj = () => fetch(location.pathname, { cache: 'reload' }).then(r => r.text()).then(t => {
   const v = t.match(/const VERSION = "([^"]+)"/);
   if (v && v[1] !== VERSION) location.reload();
