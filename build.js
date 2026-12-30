@@ -26,6 +26,7 @@ assert.deepStrictEqual(trouve(fr, 'tg12/tg30 astres'), ['swsh10tg TG12']);
 const carte = (c, i) => CARTES.find(x => x.c === c && x.i === i);
 assert.deepStrictEqual([['base3', '5'], ['swsh10tg', 'TG12'], ['g1', 'RC5'], ['SV2a', '006'], ['smp', 'SM01']].map(([c, i]) => numero(carte(c, i))), ['05/62', 'TG12/TG30', 'RC5', '006/165', 'SM01']);
 assert.deepStrictEqual([tarif(ecto[0], ''), tarif(ecto[0], 'ed1'), tarif(ecto[1], 'ed1'), tarif(ecto[1], '')], [15, 15, 5, 3]);
+assert.deepStrictEqual([['xy1', '1'], ['xy2', '107'], ['sma', 'SV1']].map(([c, i]) => tarif(carte(c, i), '')), [15, 15, 15]); // non marquées holo par TCGdex
 const l = ligne(ecto[0], 'ed1');
 assert.strictEqual(l[2], 'Ectoplasma 05/62 - Fossile - EDITION 1');
 assert.strictEqual(l[12], 'PKM-FR-BASE3-ED1-5');

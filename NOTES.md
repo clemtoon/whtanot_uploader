@@ -17,7 +17,7 @@ En ligne : https://clemtoon.github.io/whtanot_uploader/ (GitHub Pages, branche `
 | `filigrane.png` | Logo PKG rond, ajouté en bas à droite de chaque photo. `filigrane.ps1` le régénère. |
 | `fond.mp4` | Fond animé de l’app, saturé par filtre CSS (Ectoplasma pixel art, épingle Pinterest de « Loopy »), en boucle, sans son, voilé en sombre. |
 | `fond.jpg` | Image fixe de secours (chargement, mode économie d’énergie). |
-| `apple-touch-icon.png` | Icône iPhone. Copie réduite de `../Whatupload-logo-v4.png` (script `../logos.ps1`) ; aussi affichée comme logo en haut de l’app. Ne pas lancer `logo.ps1`, ancien logo. |
+| `apple-touch-icon.png` | Icône iPhone. Copie réduite de `../Whatupload-logo-v4.png` (script `../logos.ps1`) ; aussi affichée comme logo en haut de l’app. |
 
 Mise à jour : modifier `core.js` / `template.html`, `node build.js`, puis committer `index.html` (et `cartes.js` s'il a changé) et pousser.
 
@@ -53,7 +53,7 @@ Pour mettre à jour sans changer l'URL : Déployer, Gérer les déploiements, Mo
 
 ## Règles métier
 
-- Prix : holo 15 €, sinon Édition 1 5 €, sinon 3 € (modifiable par carte).
+- Prix : holo 15 €, sinon Édition 1 5 €, sinon 3 € (modifiable par carte). TCGdex oublie parfois « holo » : toute rareté hors Commune, Peu Commune, Rare, Rare Holo et Promo compte comme holo.
 - Titre : `Nom 05/62 - Extension[ - EDITION 1| - REVERSE][ - JAP]`. SKU : `PKM-<FR|JA>-<SET>-[ED1-|REV-]<N°>`, avec `-2`, `-3` en cas de doublon dans la liste.
 - Fichier exporté : `whatnot_<AAAA-MM-JJ>_<n>.csv`, où n est le numéro d'export du jour.
 - Objet du mail : « Ton listing Whatnot est prêt ! ».

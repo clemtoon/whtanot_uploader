@@ -72,12 +72,11 @@ video { width: 100%; height: 100%; object-fit: contain; }
 li, input { border-radius: 4px; box-shadow: inset 0 0 0 2px var(--g3), inset 0 0 0 4px var(--g1), 3px 3px 0 var(--g0); }
 .langues { display: flex; gap: 10px; margin-top: 10px; }
 .langues button { flex: 1; }
-.langues button[aria-pressed="true"] { background: var(--a); color: var(--g3); }
+button[aria-pressed="true"] { background: var(--a); color: var(--g3); }
 .note { color: var(--g3); text-shadow: 2px 2px 0 var(--g0); }
 #saisie { display: grid; gap: 10px; margin-top: 10px; }
 .reglages { display: flex; gap: 10px; }
 .reglages button { flex: 1; }
-.reglages button[aria-pressed="true"] { background: var(--a); color: var(--g3); }
 .reglages label { display: flex; align-items: center; gap: 6px; width: 7rem; font: 14px var(--pixel); }
 .reglages input { text-align: right; padding: 8px; font-size: 26px; }
 .actions { display: grid; grid-template-columns: 1fr auto 1fr; gap: 12px; align-items: center; }
@@ -141,10 +140,10 @@ li, input { border-radius: 4px; box-shadow: inset 0 0 0 2px var(--g3), inset 0 0
 <script src="cartes.js?v=4b3dc82b"></script>
 <script>
 // Mise à jour auto : l’iPhone garde l’ancienne page en cache ; si le serveur a une version plus récente, on recharge
-const VERSION = "2026-12-27T17:33:22.737Z";
+const VERSION = "2026-12-30T00:03:57.513Z";
 const verifierMaj = () => fetch(location.pathname, { cache: 'reload' }).then(r => r.text()).then(t => {
   const v = t.match(/const VERSION = "([^"]+)"/);
-  if (v && v[1] !== VERSION) location.reload();
+  if (v && v[1] > VERSION && !carte) location.reload(); // jamais pendant une fiche : les photos seraient perdues
 }).catch(() => {});
 verifierMaj();
 document.addEventListener('visibilitychange', () => document.hidden || verifierMaj());
@@ -165,9 +164,12 @@ const HEADER = ['Catégorie','Sous-catégorie','Titre','Description','Quantité'
 // carte : { l: langue, c: code extension, s: extension, i: numéro, t: total, n: nom, j: nom japonais, h: holo, r: rareté, e: existe en Édition 1, v: existe en reverse, img, o: logo }
 const LANGUES = { fr: 'Français', ja: 'Japonais' };
 
+// Raretés qui existent sans brillant ; toutes les autres (EX, Shiny…) sont holo même si TCGdex oublie de le marquer
+const PARFOIS_MATE = ['', 'Commune', 'Peu Commune', 'Rare', 'Rare Holo', 'Promo'];
+
 // Déplie cartes.js : une extension = { l, c, s, j, a, t, o, e, img, cartes: [[numéro, nom, options, rareté, nom japonais]] }
 const deplier = catalogue => catalogue.flatMap(({ cartes, img, a, j: sj, ...x }) => cartes.map(([i, n, o, r, j]) =>
-  ({ ...x, i, n, r, j, a, sj, h: o.includes('h'), v: o.includes('r'), img: o.includes('i') ? img + i : '' })));
+  ({ ...x, i, n, r, j, a, sj, h: o.includes('h') || !PARFOIS_MATE.includes(r), v: o.includes('r'), img: o.includes('i') ? img + i : '' })));
 
 // 05/62, TG12/TG30 ; pas de total pour les promos ni pour les sous-séries (RC5, H12)
 const numero = c => {
@@ -297,13 +299,17 @@ function ouvrir(c) {
 }
 
 function fermer() {
-  $('fiche').hidden = true; carte = null; photos = [];
+  $('fiche').hidden = true; photos.forEach(oublier); carte = null; photos = [];
   couper();
   $('msg').textContent = ''; $('q').value = ''; afficher();
 }
 onpopstate = fermer;
 $('fermer').onclick = () => history.back();
-for (const id of ['ed1', 'rev']) $(id).onclick = () => { variante = variante === id ? '' : id; titrer(); };
+for (const id of ['ed1', 'rev']) $(id).onclick = () => {
+  const saisi = $('prix').value, auto = String(tarif(carte, variante));
+  variante = variante === id ? '' : id; titrer();
+  if (saisi !== auto) $('prix').value = saisi; // un prix modifié à la main reste
+};
 $('prix').onfocus = () => $('prix').select();
 
 async function camera() {
@@ -358,15 +364,17 @@ function lancer(p) {
 function nouvellePhoto(blob) {
   if (photos.length >= 8) { $('msg').textContent = '8 photos maximum.'; return; }
   const p = { blob };
-  blob.then(b => { p.apercu = URL.createObjectURL(b); vignettes(); });
+  blob.then(b => { if (photos.includes(p)) { p.apercu = URL.createObjectURL(b); vignettes(); } });
   photos.push(p);
   lancer(p);
   if (photos.length === 2) $('ajouter').click(); // face puis dos : la carte part dans la liste
 }
 
+const oublier = p => p.apercu && URL.revokeObjectURL(p.apercu); // libère la photo de la mémoire
+
 function vignettes() {
   $('vignettes').replaceChildren(...photos.map((p, i) => {
-    const b = el('button', { className: p.echec ? 'echec' : '', ariaLabel: `Retirer la photo ${i + 1}`, onclick: () => { if (!occupe) { photos.splice(i, 1); vignettes(); } } });
+    const b = el('button', { className: p.echec ? 'echec' : '', ariaLabel: `Retirer la photo ${i + 1}`, onclick: () => { if (!occupe) { oublier(p); photos.splice(i, 1); vignettes(); } } });
     if (p.apercu) b.append(el('img', { src: p.apercu, alt: '' }));
     b.append(el('b', {}, p.url ? '✓ ✕' : p.echec ? '⚠ ✕' : '… ✕'));
     return b;
@@ -388,17 +396,20 @@ $('fichiers').onchange = $('natif').onchange = e => {
 /* --- Liste et export --- */
 $('ajouter').onclick = async () => {
   if (occupe) return;
-  const prix = +$('prix').value;
-  if (!(prix > 0)) { $('msg').textContent = 'Indique un prix.'; return; }
-  const c = carte, lot = photos, v = variante;
+  const prixManquant = () => !(+$('prix').value > 0) && ($('msg').textContent = 'Indique un prix.');
+  if (prixManquant()) return;
+  const c = carte, lot = photos;
+  $('prix').blur();
   occupe = true; $('ajouter').disabled = true; $('ajouter').textContent = 'Envoi…'; $('msg').textContent = '';
   lot.filter(p => p.echec).forEach(lancer);
   await Promise.all(lot.map(p => p.envoi));
   occupe = false; $('ajouter').disabled = false; $('ajouter').textContent = 'Ajouter';
   if (carte !== c || photos !== lot || lot.some(p => !p.url)) return; // annulé ou en échec
+  if (document.activeElement === $('prix') || prixManquant()) return; // prix en cours de saisie : « Ajouter » termine
 
   // Ordre de prise de vue : la face (1re photo) va dans Image URL 1
-  const l = ligne(c, v, prix, lot.map(p => p.url));
+  // Prix et variante lus après l'envoi : ils ont pu être changés pendant l'attente
+  const v = variante, l = ligne(c, v, +$('prix').value, lot.map(p => p.url));
   const base = l[12];
   for (let n = 2; liste.some(x => x.l[12] === l[12]); n++) l[12] = base + '-' + n;
   liste.push({ l, c, v }); sauver();
@@ -412,7 +423,7 @@ function sauver() {
     const urls = l.slice(13).filter(Boolean);
     const suppr = el('button', { textContent: '✕', ariaLabel: 'Supprimer ' + l[2], onclick: () => { if (confirm('Supprimer ' + l[2] + ' ?')) { liste.splice(i, 1); sauver(); } } });
     const li = el('li', {}, el('span', {}, l[2], el('br'), el('small', {}, `${l[6]} € · ${urls.length} photo(s)`)), suppr);
-    if (urls.length) li.prepend(el('img', { src: urls[0], alt: '' }));
+    if (urls.length) li.prepend(el('img', { loading: 'lazy', src: urls[0], alt: '' }));
     return li;
   }).reverse());
 }
@@ -427,7 +438,7 @@ $('export').onclick = async () => {
   if (url) {
     $('export').disabled = true; $('export').textContent = 'Envoi du mail…';
     try {
-      const r = await fetch(url, { method: 'POST', body: JSON.stringify({ nom, csv: csv(liste.map(x => x.l)), html: mailHtml(liste), sujet: sujetMail() }) });
+      const r = await fetch(url, { method: 'POST', body: JSON.stringify({ nom, csv: csv(liste.map(x => x.l)), html: mailHtml(liste), sujet: 'Ton listing Whatnot est prêt !' }) });
       if (!r.ok || await r.text() !== 'ok') throw new Error('réponse inattendue du script');
       fait(); $('export').textContent = 'Envoyé par mail ✓';
       setTimeout(() => $('export').textContent = 'Exporter le CSV', 3000);
@@ -450,7 +461,7 @@ $('export').onclick = async () => {
 /* --- Mail récapitulatif (styles en ligne : Gmail ignore les feuilles de style) --- */
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const euros = n => n.toLocaleString('fr-FR', { style: 'currency', currency: 'EUR', maximumFractionDigits: 2 });
-const sujetMail = () => 'Ton listing Whatnot est prêt !';
+const MAX_MAIL = 100; // Gmail coupe l’affichage vers 102 Ko, Google refuse au-delà de 200 Ko
 function mailHtml(liste) {
   const tout = liste.map(({ l, c, v }) => ({ c, v, prix: +l[6], photo: l[13] })), total = tout.reduce((s, x) => s + x.prix, 0);
   const sets = [...new Set(tout.map(t => t.c.l + t.c.s))].map(cle => {
@@ -475,8 +486,9 @@ function mailHtml(liste) {
  </table>
  <h2 style="font-size:16px;margin:24px 0 10px">Les cartes</h2>
  <table role="presentation" width="100%" style="border-collapse:collapse;font-size:14px">
-  ${tout.map(t => `<tr><td style="${td};width:52px">${t.photo ? `<img src="${esc(t.photo)}" alt="" width="44" height="60" style="display:block;object-fit:cover;border-radius:4px">` : ''}</td><td style="${td}">${esc(t.c.n)}${t.c.h ? ' <span style="color:#d4a106">★</span>' : ''}<br><span style="color:#777;font-size:12px">${esc(t.c.s)} · ${esc(numero(t.c))}${t.c.l === 'ja' ? ' · Japonais' : ''}${t.v ? ` · <b style="color:#111">${t.v === 'ed1' ? 'Édition 1' : 'Reverse'}</b>` : ''}</span></td><td style="${td};text-align:right;font-weight:700;white-space:nowrap">${euros(t.prix)}</td></tr>`).join('')}
+  ${tout.slice(0, MAX_MAIL).map(t => `<tr><td style="${td};width:52px">${t.photo ? `<img src="${esc(t.photo)}" alt="" width="44" height="60" style="display:block;object-fit:cover;border-radius:4px">` : ''}</td><td style="${td}">${esc(t.c.n)}${t.c.h ? ' <span style="color:#d4a106">★</span>' : ''}<br><span style="color:#777;font-size:12px">${esc(t.c.s)} · ${esc(numero(t.c))}${t.c.l === 'ja' ? ' · Japonais' : ''}${t.v ? ` · <b style="color:#111">${t.v === 'ed1' ? 'Édition 1' : 'Reverse'}</b>` : ''}</span></td><td style="${td};text-align:right;font-weight:700;white-space:nowrap">${euros(t.prix)}</td></tr>`).join('')}
  </table>
+ ${tout.length > MAX_MAIL ? `<p style="font-size:14px;color:#777">… et ${tout.length - MAX_MAIL} autre(s) carte(s) dans le CSV.</p>` : ''}
  <p style="margin:24px 0 0;padding:14px;background:#fff7d6;border-radius:10px;font-size:14px">📎 Le fichier CSV est en pièce jointe, prêt à importer dans Whatnot.</p>
 </div></div></div>`;
 }

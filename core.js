@@ -4,9 +4,12 @@ const HEADER = ['Catégorie','Sous-catégorie','Titre','Description','Quantité'
 // carte : { l: langue, c: code extension, s: extension, i: numéro, t: total, n: nom, j: nom japonais, h: holo, r: rareté, e: existe en Édition 1, v: existe en reverse, img, o: logo }
 const LANGUES = { fr: 'Français', ja: 'Japonais' };
 
+// Raretés qui existent sans brillant ; toutes les autres (EX, Shiny…) sont holo même si TCGdex oublie de le marquer
+const PARFOIS_MATE = ['', 'Commune', 'Peu Commune', 'Rare', 'Rare Holo', 'Promo'];
+
 // Déplie cartes.js : une extension = { l, c, s, j, a, t, o, e, img, cartes: [[numéro, nom, options, rareté, nom japonais]] }
 const deplier = catalogue => catalogue.flatMap(({ cartes, img, a, j: sj, ...x }) => cartes.map(([i, n, o, r, j]) =>
-  ({ ...x, i, n, r, j, a, sj, h: o.includes('h'), v: o.includes('r'), img: o.includes('i') ? img + i : '' })));
+  ({ ...x, i, n, r, j, a, sj, h: o.includes('h') || !PARFOIS_MATE.includes(r), v: o.includes('r'), img: o.includes('i') ? img + i : '' })));
 
 // 05/62, TG12/TG30 ; pas de total pour les promos ni pour les sous-séries (RC5, H12)
 const numero = c => {
